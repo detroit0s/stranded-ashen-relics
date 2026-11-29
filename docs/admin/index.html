@@ -35,6 +35,8 @@
   input.nick.saved { border-color: var(--good); } input.nick.err { border-color: var(--bad); }
   input.nick:disabled { opacity: .5; }
   .filters { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .ach { display:inline-block; width:26px; height:26px; margin:1px; border-radius:3px; image-rendering:pixelated; vertical-align:middle; }
+  .ach.big { width:34px; height:34px; }
   .tabs { display:flex; gap:6px; } .tabs button[aria-selected="true"] { background:var(--gold); color:#1a120f; border-color:var(--gold); font-weight:700; }
   .row { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; margin:8px 0; }
   .row label { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--dim); }
@@ -81,7 +83,13 @@
       <span class="note" id="loaded"></span>
     </div>
     <div class="stats" id="totals"></div>
-    <section class="card"><h2>Testers</h2><table id="testers"></table></section>
+    <section class="card"><h2>Testers</h2><table id="testers"></table>
+      <p class="note">From v0.18.6, a journey sends a one-time recap when its stats start: the time and falls it had before the yes, and the Guardians already beaten, so "Played" is the whole journey. Older saves never kept their time, so for them it starts at that update.</p></section>
+    <section class="card"><h2>Achievements</h2>
+      <p class="note">Each tester's achievements, from their shared stats (sent once per tester, the moment it's earned). Hidden ones are endings and spoilers. Achievements earned before the update that added them are sent the first time a tester plays it.</p>
+      <table id="achTesters"></table>
+      <h2 style="margin-top:18px">Each achievement</h2>
+      <table id="achList"></table></section>
     <section class="card"><h2>Guardian fights</h2><table id="bosses"></table>
       <p class="note">Losses are falls during the fight. Fight time and health left are averages over wins.</p></section>
     <section class="card"><h2>Where testers fall</h2><table id="deaths"></table></section>
@@ -117,6 +125,8 @@
 
     <section class="card"><h2>Live tuning</h2>
       <p class="note">The game reads the <b>active</b> set when it starts (and keeps it for the next start), so a change reaches every player without a new build. Values outside a number's limits are refused. Cells you changed from the active set are highlighted.</p>
+      <p class="note">Each store has its own active set: try numbers on the itch.io playtest first, then give them to Steam. Players on a Steam beta branch get the <b>Steam beta</b> set, or the Steam one if that has none.</p>
+      <div class="row tabs" id="tStores"><button data-store="itch" aria-selected="true">itch.io</button><button data-store="steam" aria-selected="false">Steam</button><button data-store="steam-beta" aria-selected="false">Steam beta</button></div>
       <table class="tune" id="tune"></table>
       <div class="row">
         <label class="wide">Name for this set <input id="tLabel" placeholder="e.g. Guardian II a little softer on Normal"></label>
@@ -145,6 +155,12 @@ function ago(t) {
 }
 function hm(sec) { sec = Math.round(sec || 0); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60); return h ? `${h} h ${m} min` : `${m} min`; }
 function guardianOf(d) { return (d || "").split(" ")[0]; }
+// which Guardian (1-8) a fight was, from its title ("RELIC GUARDIAN IV — ...", "THE UNMADE")
+function guardianNum(d) {
+  if (/UNMADE/.test(d || "")) return 8;
+  const m = (d || "").match(/GUARDIAN (VII|VI|V|IV|III|II|I)\b/);
+  return m ? ["I", "II", "III", "IV", "V", "VI", "VII"].indexOf(m[1]) + 1 : null;
+}
 function num(re, d) { const m = (d || "").match(re); return m ? +m[1] : null; }
 function avg(a) { return a.length ? a.reduce((x, y) => x + y, 0) / a.length : null; }
 
@@ -174,12 +190,23 @@ function render() {
   const testers = [...by.entries()].map(([t, rs]) => {
     const last = rs[0];                                   // rows come newest first
     const sessions = new Map(); for (const r of rs) sessions.set(r.session, Math.max(sessions.get(r.session) || 0, r.play_seconds || 0));
+    // the recap a journey sends when stats start (v0.18.6+): its time and falls from before the yes, and its progress
+    const recaps = rs.filter(r => r.event === "recap"), journeys = new Map(), guardians = new Set();
+    for (const r of recaps) {
+      const j = (r.detail.match(/journey (\w+)/) || [])[1] || "?";
+      journeys.set(j, Math.max(journeys.get(j) || 0, num(/before (\d+) s/, r.detail) || 0));
+      ((r.detail.match(/guardians ([\d,]+)/) || [])[1] || "").split(",").filter(Boolean).forEach(g => guardians.add(+g));
+    }
+    for (const r of rs) if (r.event === "boss_win") { const n = guardianNum(r.detail); if (n) guardians.add(n); }
+    const before = [...journeys.values()].reduce((a, b) => a + b, 0);
+    const recapFalls = Math.max(0, ...recaps.map(r => num(/falls (\d+)/, r.detail) || 0));
     return {
       tester: t, nick: names[t] || "", seen: last.received_at, version: last.version, platform: last.platform, difficulty: last.difficulty,
       where: last.scene + (last.room ? " · " + last.room : ""), relics: last.relics, max_hp: last.max_hp, upgrades: last.upgrades,
-      played: [...sessions.values()].reduce((a, b) => a + b, 0), sessions: sessions.size,
-      deaths: Math.max(...rs.map(r => r.total_deaths || 0)),
+      played: [...sessions.values()].reduce((a, b) => a + b, 0) + before, before, sessions: sessions.size,
+      deaths: Math.max(recapFalls, ...rs.map(r => r.total_deaths || 0)), guardians: guardians.size,
       wins: rs.filter(r => r.event === "boss_win").length, losses: rs.filter(r => r.event === "boss_loss").length,
+      ach: new Set(rs.filter(r => r.event === "achievement").map(achOf)).size,
     };
   });
   table($("testers"), [
@@ -188,17 +215,22 @@ function render() {
     { k: "seen", label: "Last seen", fmt: v => esc(ago(v)) },
     { k: "version", label: "Version" }, { k: "platform", label: "Platform" }, { k: "difficulty", label: "Difficulty" },
     { k: "where", label: "Where" }, { k: "relics", label: "Relics", num: 1 }, { k: "max_hp", label: "Max HP", num: 1 },
-    { k: "upgrades", label: "Upgrades" }, { k: "played", label: "Played", num: 1, fmt: v => hm(v) },
+    { k: "upgrades", label: "Upgrades" },
+    { k: "played", label: "Played", num: 1, fmt: (v, r) => hm(v) + (r.before >= 60 ? `<br><span class="dim">${hm(r.before)} before sharing</span>` : "") },
+    { k: "guardians", label: "Guardians", num: 1, fmt: v => `${v} / 8` },
     { k: "sessions", label: "Sessions", num: 1 }, { k: "deaths", label: "Deaths", num: 1 },
     { k: "wins", label: "Boss wins", num: 1, cls: () => "good" }, { k: "losses", label: "Boss losses", num: 1, cls: () => "bad" },
+    { k: "ach", label: "Achievements", num: 1 },
   ], testers);
+  renderAchievements(R, testers);
 
   // Guardians
   const g = new Map();
   for (const r of R) {
     if (!["boss_start", "boss_win", "boss_loss"].includes(r.event)) continue;
-    const id = guardianOf(r.detail), key = id + "|" + r.difficulty;
-    if (!g.has(key)) g.set(key, { guardian: id, name: (r.detail || "").split(";")[0].slice(id.length + 1), difficulty: r.difficulty, starts: 0, wins: 0, losses: 0, t: [], hp: [], who: new Set() });
+    // (THE UNMADE wears Guardian I's body, so the two share an id: tell them apart by the title)
+    const raw = guardianOf(r.detail), n = guardianNum(r.detail), id = n ? (n === 8 ? "unmade" : "guardian " + n) : raw, key = id + "|" + r.difficulty;
+    if (!g.has(key)) g.set(key, { guardian: id, name: (r.detail || "").split(";")[0].slice(raw.length + 1), difficulty: r.difficulty, starts: 0, wins: 0, losses: 0, t: [], hp: [], who: new Set() });
     const e = g.get(key); e.who.add(r.tester);
     if (r.event === "boss_start") e.starts++;
     if (r.event === "boss_win") { e.wins++; const s = num(/; (\d+) s/, r.detail), h = num(/health left (\d+)/, r.detail); if (s != null) e.t.push(s); if (h != null && r.max_hp) e.hp.push(h / r.max_hp * 100); }
@@ -219,7 +251,7 @@ function render() {
 
   table($("events"), [
     { k: "received_at", label: "When", fmt: v => esc(ago(v)) }, { k: "tester", label: "Tester", fmt: v => who(v) }, { k: "event", label: "Event",
-      cls: r => r.event === "boss_win" ? "good" : r.event === "boss_loss" || r.event === "death" ? "bad" : "" },
+      cls: r => r.event === "boss_win" || r.event === "achievement" ? "good" : r.event === "boss_loss" || r.event === "death" ? "bad" : "" },
     { k: "detail", label: "Detail" }, { k: "scene", label: "Scene" }, { k: "room", label: "Room" }, { k: "difficulty", label: "Difficulty" },
     { k: "hp", label: "HP", num: 1, fmt: (v, r) => v == null ? "" : `${v}/${r.max_hp}` }, { k: "version", label: "Version" },
   ], R.slice(0, 150));
@@ -276,6 +308,50 @@ async function load() {
   fillFilter($("fDiff"), rows.map(r => r.difficulty)); fillFilter($("fVer"), rows.map(r => r.version)); fillTesters();
   $("loaded").textContent = `${rows.length} events · updated ${new Date().toLocaleTimeString()}`;
   render();
+}
+
+// ================================================================ achievements (Achievements.cs; the icons from Marketing/Steam/achievements)
+const ACH = [{"id": "GUARDIAN_1", "name": "The Quiet One", "desc": "Defeat Relic Guardian I, the Quiet One.", "hidden": false}, {"id": "GUARDIAN_2", "name": "Through the Flame", "desc": "Defeat Relic Guardian II, the Flame Being.", "hidden": false}, {"id": "GUARDIAN_3", "name": "The Choir Falls Silent", "desc": "Defeat Relic Guardian III, the Dagger Choir.", "hidden": false}, {"id": "GUARDIAN_4", "name": "Brood No More", "desc": "Defeat Relic Guardian IV, the Brood Mother.", "hidden": false}, {"id": "GUARDIAN_5", "name": "Hammer Down", "desc": "Defeat Relic Guardian V, Hammerfall.", "hidden": false}, {"id": "GUARDIAN_6", "name": "Thaw", "desc": "Defeat Relic Guardian VI, Frostfang.", "hidden": false}, {"id": "GUARDIAN_7", "name": "Wake the Unwaking", "desc": "Defeat Relic Guardian VII, the Unwaking.", "hidden": false}, {"id": "UNMADE", "name": "Unmade", "desc": "Defeat the thing beneath the Sword.", "hidden": true}, {"id": "END_ESCAPE", "name": "Liftoff", "desc": "Leave Karush with the hearts you took.", "hidden": true}, {"id": "END_DAWN", "name": "The First Night", "desc": "Leave Karush after the Unmade is gone.", "hidden": true}, {"id": "END_SEVENTH", "name": "The Seventh Lock", "desc": "End it the way the Dustborn chose.", "hidden": true}, {"id": "ALL_RELICS", "name": "Seven Hearts", "desc": "Carry all seven relic powers.", "hidden": false}, {"id": "ALL_MINIS", "name": "Gatekeepers", "desc": "Defeat the seven mini-bosses that guard the dimensions' keys.", "hidden": false}, {"id": "HUNTS", "name": "Every Bounty", "desc": "Finish all seven hunts.", "hidden": false}, {"id": "HEART_PIECE", "name": "A Piece of Heart", "desc": "Find a heart piece.", "hidden": false}, {"id": "IDOLS_10", "name": "Idol Hunter", "desc": "Find 10 Warden Idols.", "hidden": false}, {"id": "IDOLS_50", "name": "Every Warden", "desc": "Find all 50 Warden Idols.", "hidden": false}, {"id": "VERSES", "name": "Songkeeper", "desc": "Learn every verse.", "hidden": false}, {"id": "FISH", "name": "Gone Fishing", "desc": "Catch a fish.", "hidden": false}, {"id": "FISH_RARE", "name": "Rare Catch", "desc": "Catch a rare fish.", "hidden": false}, {"id": "RANGE", "name": "Sharpshooter", "desc": "Win the prize at HASK's range.", "hidden": false}, {"id": "TRADE", "name": "Fair Trade", "desc": "Trade your way up to the Dustborn edge.", "hidden": false}, {"id": "UPGRADE_MAX", "name": "Forged", "desc": "Raise one upgrade to its highest level.", "hidden": false}, {"id": "WAYSTONE", "name": "Waymarker", "desc": "Wake a waystone.", "hidden": false}, {"id": "CODEX_25", "name": "Scholar of Karush", "desc": "Fill 25 pages of the codex.", "hidden": false}, {"id": "HARD_END", "name": "The Hard Way", "desc": "Defeat the Unmade on Hard or Extreme.", "hidden": true}, {"id": "EXTREME_END", "name": "Extreme", "desc": "Defeat the Unmade on Extreme.", "hidden": true}];
+const ACH_BY = Object.fromEntries(ACH.map(a => [a.id, a]));
+const achOf = r => (r.detail || "").split(" ")[0];
+const achIcon = (id, big) => { const a = ACH_BY[id]; return `<img class="ach${big ? " big" : ""}" src="ach/${esc(id)}.jpg" alt="${esc(a ? a.name : id)}" title="${esc(a ? a.name + ": " + a.desc : id)}">`; };
+
+function renderAchievements(R, testers) {
+  const got = new Map();                                   // tester -> Map(id -> first time)
+  for (const r of R) {
+    if (r.event !== "achievement") continue;
+    const id = achOf(r);
+    if (!got.has(r.tester)) got.set(r.tester, new Map());
+    const m = got.get(r.tester);
+    if (!m.has(id) || r.received_at < m.get(id)) m.set(id, r.received_at);
+  }
+  const order = id => { const i = ACH.findIndex(a => a.id === id); return i < 0 ? 999 : i; };
+  table($("achTesters"), [
+    { k: "tester", label: "Tester", fmt: v => who(v) },
+    { k: "n", label: "Earned", num: 1, fmt: v => `${v} / ${ACH.length}` },
+    { k: "pct", label: "", num: 1, fmt: v => Math.round(v) + "%" },
+    { k: "last", label: "Latest", fmt: (v, r) => r.lastId ? achIcon(r.lastId) + " " + esc((ACH_BY[r.lastId] || {}).name || r.lastId) + ` <span class="dim">${esc(ago(v))}</span>` : "" },
+    { k: "ids", label: "Achievements", fmt: v => v.map(id => achIcon(id)).join("") },
+  ], testers.map(t => {
+    const m = got.get(t.tester) || new Map(), ids = [...m.keys()].sort((a, b) => order(a) - order(b));
+    const lastId = ids.length ? ids.reduce((a, b) => m.get(a) > m.get(b) ? a : b) : null;
+    return { tester: t.tester, n: ids.length, pct: ids.length / ACH.length * 100, ids, lastId, last: lastId ? m.get(lastId) : null };
+  }));
+  const n = Math.max(1, testers.length);
+  table($("achList"), [
+    { k: "i", label: "#", num: 1 },
+    { k: "id", label: "", fmt: v => achIcon(v, true) },
+    { k: "name", label: "Achievement", fmt: (v, r) => `<b>${esc(v)}</b><br><span class="dim">${esc(r.desc)}</span>` },
+    { k: "hidden", label: "Hidden", fmt: v => v ? "yes" : "" },
+    { k: "testers", label: "Testers", num: 1 },
+    { k: "pct", label: "Of testers", num: 1, fmt: v => Math.round(v) + "%" },
+    { k: "first", label: "First earned", fmt: (v, r) => v ? who(r.firstBy) + ` <span class="dim">${esc(ago(v))}</span>` : "" },
+  ], ACH.map((a, i) => {
+    let testersN = 0, first = null, firstBy = null;
+    for (const [t, m] of got) if (m.has(a.id)) { testersN++; const w = m.get(a.id); if (!first || w < first) { first = w; firstBy = t; } }
+    return { i: i + 1, id: a.id, name: a.name, desc: a.desc, hidden: a.hidden, testers: testersN, pct: testersN / n * 100, first, firstBy };
+  }));
+  return got;
 }
 
 // ================================================================ the second page: versions, releases, tuning
@@ -390,8 +466,17 @@ async function saveRelease(live) {
   loadRel();
 }
 
-// ---- tuning: the numbers, as the active set has them (or the defaults)
-function activeValues() { const a = tunings.find(t => t.active); return a ? a.values : {}; }
+// ---- tuning: the numbers, as the active set has them (or the defaults); one active set per store
+let store = "itch";
+const STORES = { "itch": "itch.io", "steam": "Steam", "steam-beta": "Steam beta" };
+const storeOf = t => t.channel || "itch";                       // sets made before stores existed are itch.io's
+const mine = () => tunings.filter(t => storeOf(t) === store);
+function activeValues() { const a = mine().find(t => t.active); return a ? a.values : {}; }
+function pickStore(s) {
+  store = s;
+  document.querySelectorAll("#tStores button").forEach(b => b.setAttribute("aria-selected", b.dataset.store === s));
+  renderTuning(); renderTunings();
+}
 function renderTuning() {
   const act = activeValues(), names = ["Easy", "Normal", "Hard", "Extreme"];
   let h = "<thead><tr><th>Number</th><th>What it does</th>" + names.map(n => `<th class="num">${n}</th>`).join("") + "<th>Limits</th></tr></thead><tbody>";
@@ -414,16 +499,24 @@ function renderTunings() {
   table($("tunings"), [
     { k: "id", label: "#", num: 1 }, { k: "label", label: "Name" }, { k: "notes", label: "Notes" }, { k: "created_at", label: "Made", fmt: v => esc(ago(v)) },
     { k: "active", label: "", fmt: (v, r) => v ? '<span class="pill live">active</span>' : `<button data-id="${r.id}">Make active</button>` },
-  ], tunings);
+  ], mine());
   document.querySelectorAll("#tunings button[data-id]").forEach(b => b.onclick = () => activate(+b.dataset.id));
 }
 
-async function deactivateAll() { return db.from("game_tuning").update({ active: false }).eq("active", true); }
+// only this store's sets; before steam_stores.sql has run there is no store column, and everything is itch.io's
+const hasStores = () => tunings.some(t => "channel" in t);
+async function deactivateAll() {
+  let q = db.from("game_tuning").update({ active: false }).eq("active", true);
+  return hasStores() ? q.eq("channel", store) : q;
+}
+const needsStores = () => store !== "itch" && !hasStores() && tunings.length > 0
+  ? "Run Tools/Beta/steam_stores.sql in Supabase first: it gives each store its own set." : null;
 
 async function activate(id) {
+  const why = needsStores(); if (why) { msg("tMsg", why, false); return; }
   let r = await deactivateAll();
   if (!r.error) r = await db.from("game_tuning").update({ active: true }).eq("id", id);
-  msg("tMsg", r.error ? r.error.message : `Set #${id} is active: players get it the next time they open the game.`, !r.error);
+  msg("tMsg", r.error ? r.error.message : `Set #${id} is active on ${STORES[store]}: players there get it the next time they open the game.`, !r.error);
   loadRel();
 }
 
@@ -436,17 +529,21 @@ async function saveTuning() {
   });
   if (bad) { msg("tMsg", `${bad} number(s) are outside their limits (red).`, false); return; }
   for (const k of Object.keys(values)) if (values[k].every((v, i) => v === TUNING[k].def[i])) delete values[k];    // only what differs
+  const why = needsStores(); if (why) { msg("tMsg", why, false); return; }
+  const row = { label: $("tLabel").value.trim() || null, notes: $("tNotes").value.trim() || null, values, active: true };
+  if (hasStores() || store !== "itch") row.channel = store;
   let r = await deactivateAll();
-  if (!r.error) r = await db.from("game_tuning").insert({ label: $("tLabel").value.trim() || null, notes: $("tNotes").value.trim() || null, values, active: true });
-  msg("tMsg", r.error ? r.error.message : "Saved and active: players get it the next time they open the game.", !r.error);
+  if (!r.error) r = await db.from("game_tuning").insert(row);
+  if (r.error && /channel/.test(r.error.message)) r.error.message = "Run Tools/Beta/steam_stores.sql in Supabase first: it gives each store its own set.";
+  msg("tMsg", r.error ? r.error.message : `Saved and active on ${STORES[store]}: players there get it the next time they open the game.`, !r.error);
   if (!r.error) { $("tLabel").value = ""; $("tNotes").value = ""; }
   loadRel();
 }
 
 async function resetTuning() {
-  if (!confirm("Go back to the game's built-in numbers for everyone?")) return;
+  if (!confirm(`Go back to the game's built-in numbers for everyone on ${STORES[store]}?`)) return;
   const r = await deactivateAll();
-  msg("tMsg", r.error ? r.error.message : "No set is active: players use the built-in numbers from their next start.", !r.error);
+  msg("tMsg", r.error ? r.error.message : `No set is active on ${STORES[store]}: players there use the built-in numbers from their next start.`, !r.error);
   loadRel();
 }
 
@@ -471,6 +568,7 @@ else {
   document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => setTab(b.dataset.tab));
   $("rFill").onclick = fillFromGitHub; $("rDraft").onclick = () => saveRelease(false); $("rLive").onclick = () => saveRelease(true);
   $("tSave").onclick = saveTuning; $("tReset").onclick = resetTuning;
+  document.querySelectorAll("#tStores button").forEach(b => b.onclick = () => pickStore(b.dataset.store));
   show();
 }
 </script>
