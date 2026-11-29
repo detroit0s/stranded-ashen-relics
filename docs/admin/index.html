@@ -31,6 +31,9 @@
   #login button { width:100%; background:var(--gold); color:#1a120f; border:0; font-weight:700; padding:9px; }
   .note { color:var(--dim); font-size:12px; }
   #err { color:var(--bad); min-height:1.4em; }
+  input.nick { width: 150px; padding: 4px 8px; font-size: 14px; }
+  input.nick.saved { border-color: var(--good); } input.nick.err { border-color: var(--bad); }
+  input.nick:disabled { opacity: .5; }
   .filters { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
   @media (max-width:600px) { header { flex-wrap:wrap; } main { padding:12px; } }
 </style>
@@ -77,7 +80,9 @@
 <script>
 const URL_ = "https://asyrfozzgecmfiyfrbal.supabase.co", KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFzeXJmb3p6Z2VjbWZpeWZyYmFsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5MDk1MDQsImV4cCI6MjExMTQ4NTUwNH0.ilJgPU1UNafvwVJ7WXtPT-1TzECQZYOc6m2fEmRGxzM";
 const $ = id => document.getElementById(id);
-let db, rows = [];
+let db, rows = [], names = {}, namesOk = true;
+// a tester as you know them: the nickname you gave the ID (in tester_names, Tools/Beta/nicknames.sql), else just the ID
+function who(id) { return names[id] ? `${esc(names[id])} <span class="dim">${esc(id)}</span>` : esc(id); }
 
 function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function ago(t) {
@@ -117,7 +122,7 @@ function render() {
     const last = rs[0];                                   // rows come newest first
     const sessions = new Map(); for (const r of rs) sessions.set(r.session, Math.max(sessions.get(r.session) || 0, r.play_seconds || 0));
     return {
-      tester: t, seen: last.received_at, version: last.version, platform: last.platform, difficulty: last.difficulty,
+      tester: t, nick: names[t] || "", seen: last.received_at, version: last.version, platform: last.platform, difficulty: last.difficulty,
       where: last.scene + (last.room ? " · " + last.room : ""), relics: last.relics, max_hp: last.max_hp, upgrades: last.upgrades,
       played: [...sessions.values()].reduce((a, b) => a + b, 0), sessions: sessions.size,
       deaths: Math.max(...rs.map(r => r.total_deaths || 0)),
@@ -125,7 +130,9 @@ function render() {
     };
   });
   table($("testers"), [
-    { k: "tester", label: "Tester" }, { k: "seen", label: "Last seen", fmt: v => esc(ago(v)) },
+    { k: "tester", label: "Tester", fmt: v => `<span class="dim">${esc(v)}</span>` },
+    { k: "nick", label: "Nickname", fmt: (v, r) => `<input class="nick" data-t="${esc(r.tester)}" value="${esc(v || "")}" placeholder="${namesOk ? "add a name" : "run nicknames.sql"}" maxlength="40"${namesOk ? "" : " disabled"}>` },
+    { k: "seen", label: "Last seen", fmt: v => esc(ago(v)) },
     { k: "version", label: "Version" }, { k: "platform", label: "Platform" }, { k: "difficulty", label: "Difficulty" },
     { k: "where", label: "Where" }, { k: "relics", label: "Relics", num: 1 }, { k: "max_hp", label: "Max HP", num: 1 },
     { k: "upgrades", label: "Upgrades" }, { k: "played", label: "Played", num: 1, fmt: v => hm(v) },
@@ -158,7 +165,7 @@ function render() {
   table($("deaths"), [{ k: "place", label: "Place" }, { k: "n", label: "Falls", num: 1 }], [...d.entries()].map(([place, n]) => ({ place, n })).sort((a, b) => b.n - a.n).slice(0, 25));
 
   table($("events"), [
-    { k: "received_at", label: "When", fmt: v => esc(ago(v)) }, { k: "tester", label: "Tester" }, { k: "event", label: "Event",
+    { k: "received_at", label: "When", fmt: v => esc(ago(v)) }, { k: "tester", label: "Tester", fmt: v => who(v) }, { k: "event", label: "Event",
       cls: r => r.event === "boss_win" ? "good" : r.event === "boss_loss" || r.event === "death" ? "bad" : "" },
     { k: "detail", label: "Detail" }, { k: "scene", label: "Scene" }, { k: "room", label: "Room" }, { k: "difficulty", label: "Difficulty" },
     { k: "hp", label: "HP", num: 1, fmt: (v, r) => v == null ? "" : `${v}/${r.max_hp}` }, { k: "version", label: "Version" },
@@ -169,6 +176,29 @@ function render() {
     [testers.length, "testers"], [testers.reduce((a, t) => a + t.sessions, 0), "sessions"], [hm(testers.reduce((a, t) => a + t.played, 0)), "played in all"],
     [testers.reduce((a, t) => a + t.deaths, 0), "deaths"], [wins, "Guardians beaten"], [losses, "Guardian losses"],
   ].map(([v, l]) => `<div class="stat"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join("");
+  // a nickname is saved when you leave the box (or press Enter); an empty box removes it
+  document.querySelectorAll("input.nick").forEach(inp => {
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") inp.blur(); });
+    inp.addEventListener("change", () => saveName(inp));
+  });
+}
+
+async function saveName(inp) {
+  const t = inp.dataset.t, v = inp.value.trim();
+  inp.classList.remove("saved", "err");
+  const { error } = v ? await db.from("tester_names").upsert({ tester: t, nickname: v, updated_at: new Date().toISOString() })
+                      : await db.from("tester_names").delete().eq("tester", t);
+  if (error) { inp.classList.add("err"); inp.title = error.message; return; }
+  if (v) names[t] = v; else delete names[t];
+  inp.classList.add("saved"); inp.title = "saved";
+  fillTesters();
+}
+
+function fillTesters() {
+  const sel = $("fTester"), cur = sel.value;
+  const ids = [...new Set(rows.map(r => r.tester))].filter(Boolean).sort((a, b) => (names[a] || a).localeCompare(names[b] || b));
+  sel.innerHTML = '<option value="">all</option>' + ids.map(id => `<option value="${esc(id)}">${esc(names[id] ? names[id] + " (" + id + ")" : id)}</option>`).join("");
+  sel.value = ids.includes(cur) ? cur : "";
 }
 
 function fillFilter(sel, values) {
@@ -187,7 +217,10 @@ async function load() {
     if (data.length < 1000) break;
   }
   rows = all;
-  fillFilter($("fDiff"), rows.map(r => r.difficulty)); fillFilter($("fVer"), rows.map(r => r.version)); fillFilter($("fTester"), rows.map(r => r.tester));
+  const nm = await db.from("tester_names").select("tester,nickname");
+  namesOk = !nm.error; names = {};
+  if (nm.data) nm.data.forEach(n => names[n.tester] = n.nickname);
+  fillFilter($("fDiff"), rows.map(r => r.difficulty)); fillFilter($("fVer"), rows.map(r => r.version)); fillTesters();
   $("loaded").textContent = `${rows.length} events · updated ${new Date().toLocaleTimeString()}`;
   render();
 }
