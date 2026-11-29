@@ -35,12 +35,25 @@
   input.nick.saved { border-color: var(--good); } input.nick.err { border-color: var(--bad); }
   input.nick:disabled { opacity: .5; }
   .filters { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .tabs { display:flex; gap:6px; } .tabs button[aria-selected="true"] { background:var(--gold); color:#1a120f; border-color:var(--gold); font-weight:700; }
+  .row { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; margin:8px 0; }
+  .row label { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--dim); }
+  .row input, .row textarea { min-width:180px; } textarea { font:inherit; color:var(--text); background:#2a1f1b; border:1px solid var(--line); border-radius:6px; padding:6px 10px; width:100%; min-height:90px; }
+  .wide { flex:1 1 100%; } .wide input { width:100%; }
+  .pill { display:inline-block; padding:1px 8px; border-radius:999px; font-size:12px; border:1px solid var(--line); }
+  .pill.live { color:#1a120f; background:var(--good); border-color:var(--good); } .pill.draft { color:var(--dim); }
+  .primary { background:var(--gold); color:#1a120f; border:0; font-weight:700; }
+  .danger:hover { border-color:var(--bad); color:var(--bad); }
+  table.tune td input { width:76px; padding:3px 6px; text-align:right; }
+  table.tune td input.changed { border-color:var(--gold); background:#3a2a1a; } table.tune td input.bad { border-color:var(--bad); }
+  .msg { min-height:1.4em; } .msg.ok { color:var(--good); } .msg.no { color:var(--bad); }
   @media (max-width:600px) { header { flex-wrap:wrap; } main { padding:12px; } }
 </style>
 </head>
 <body>
 <header>
   <h1>STRANDED · BETA STATS</h1>
+  <nav class="tabs" id="tabs" hidden><button data-tab="app" aria-selected="true">Stats</button><button data-tab="rel" aria-selected="false">Releases &amp; tuning</button></nav>
   <span id="who" class="note"></span>
   <button id="refresh" hidden>Refresh</button>
   <button id="logout" hidden>Sign out</button>
@@ -73,6 +86,46 @@
       <p class="note">Losses are falls during the fight. Fight time and health left are averages over wins.</p></section>
     <section class="card"><h2>Where testers fall</h2><table id="deaths"></table></section>
     <section class="card"><h2>Recent events</h2><table id="events"></table></section>
+  </div>
+
+  <div id="rel" hidden>
+    <section class="card"><h2>Each version</h2><table id="versions"></table>
+      <p class="note">From the testers' shared stats, by the version they were playing. Win rate counts Guardian fights.</p></section>
+
+    <section class="card"><h2>Releases</h2>
+      <p class="note">The game (v0.18.5 and later) offers the newest <b>live</b> release as an update and installs it itself (macOS) or downloads it (Android). Drafts are invisible to players. Upload the builds to the GitHub release first, then fill this in from it.</p>
+      <table id="releases"></table>
+      <h2 style="margin-top:18px">New version</h2>
+      <div class="row">
+        <label>Version <input id="rVersion" placeholder="0.18.6"></label>
+        <button id="rFill">Fill in from the GitHub release</button>
+        <span class="msg" id="rFillMsg"></span>
+      </div>
+      <div class="row"><label class="wide">Title <input id="rTitle" placeholder="v0.18.6: …"></label></div>
+      <div class="row"><label class="wide">What's new (shown in the game's update screen) <textarea id="rNotes"></textarea></label></div>
+      <div class="row">
+        <label class="wide">macOS zip <input id="rMacUrl" placeholder="https://github.com/detroit0s/stranded-ashen-relics/releases/download/v…/STRANDED-v…-macOS.zip"></label>
+        <label>macOS SHA-256 <input id="rMacSha" size="66"></label><label>macOS bytes <input id="rMacSize" size="12"></label>
+      </div>
+      <div class="row">
+        <label class="wide">Android APK <input id="rApkUrl"></label>
+        <label>Android SHA-256 <input id="rApkSha" size="66"></label><label>Android bytes <input id="rApkSize" size="12"></label>
+      </div>
+      <div class="row"><label class="wide">Windows page (the itch app updates Windows) <input id="rWinUrl" value="https://detroit-0s.itch.io/stranded-the-ashen-relics"></label></div>
+      <div class="row"><button id="rDraft">Save as draft</button><button id="rLive" class="primary">Save and make live</button><span class="msg" id="rMsg"></span></div>
+    </section>
+
+    <section class="card"><h2>Live tuning</h2>
+      <p class="note">The game reads the <b>active</b> set when it starts (and keeps it for the next start), so a change reaches every player without a new build. Values outside a number's limits are refused. Cells you changed from the active set are highlighted.</p>
+      <table class="tune" id="tune"></table>
+      <div class="row">
+        <label class="wide">Name for this set <input id="tLabel" placeholder="e.g. Guardian II a little softer on Normal"></label>
+        <label class="wide">Notes <input id="tNotes" placeholder="why"></label>
+      </div>
+      <div class="row"><button id="tSave" class="primary">Save as a new set and make it active</button><button id="tReset" class="danger">Back to the built-in defaults</button><span class="msg" id="tMsg"></span></div>
+      <h2 style="margin-top:18px">Tuning history</h2>
+      <table id="tunings"></table>
+    </section>
   </div>
 </main>
 
@@ -225,9 +278,181 @@ async function load() {
   render();
 }
 
+// ================================================================ the second page: versions, releases, tuning
+const TUNING = {"EnemyHp": {"def": [1.0, 1.4, 1.9, 2.3], "min": 0.2, "max": 10.0, "about": "Foes: health"}, "EnemyDmg": {"def": [0.7, 1.25, 1.6, 1.9], "min": 0.1, "max": 10.0, "about": "Foes: damage"}, "EnemyCooldown": {"def": [1.25, 0.85, 0.7, 0.62], "min": 0.2, "max": 5.0, "about": "Foes: wait between attacks"}, "EnemyWindup": {"def": [1.15, 1.0, 0.85, 0.78], "min": 0.3, "max": 3.0, "about": "Foes: wind-up before a blow"}, "BossHp": {"def": [1.25, 2.25, 2.85, 3.3], "min": 0.2, "max": 10.0, "about": "Guardians: health"}, "BossDmg": {"def": [0.7, 1.2, 1.5, 1.75], "min": 0.1, "max": 10.0, "about": "Guardians: damage"}, "BossCooldown": {"def": [1.1, 0.8, 0.7, 0.65], "min": 0.2, "max": 5.0, "about": "Guardians: how soon a move comes round again"}, "BossRest": {"def": [1.25, 0.6, 0.45, 0.42], "min": 0.1, "max": 5.0, "about": "Guardians: rest between moves"}, "BossWindup": {"def": [1.05, 0.8, 0.7, 0.68], "min": 0.3, "max": 3.0, "about": "Guardians: wind-up (the telegraph)"}, "BossChain": {"def": [0.0, 0.45, 0.6, 0.6], "min": 0.0, "max": 1.0, "about": "Guardians: chance to go straight into another move"}, "BossLead": {"def": [0.25, 0.6, 0.85, 0.95], "min": 0.0, "max": 1.5, "about": "Guardians: how far ahead of you they aim"}, "BossShotSpeed": {"def": [1.0, 1.15, 1.3, 1.4], "min": 0.4, "max": 3.0, "about": "Guardians: shot speed"}, "BiteWait": {"def": [5.0, 9.0, 13.0, 16.0], "min": 0.0, "max": 60.0, "about": "Boss fights: seconds between bites of food"}, "ShardsDropped": {"def": [0.5, 1.0, 1.0, 1.0], "min": 0.0, "max": 1.0, "about": "Falling: share of shards left in the ash"}, "RiseHealth": {"def": [1.0, 1.0, 0.5, 0.5], "min": 0.1, "max": 1.0, "about": "Falling: health you rise with"}, "Cool.fire": {"def": [1.2], "min": 0.1, "max": 10.0, "about": "Relic rest: fire (seconds)"}, "Cool.axe": {"def": [2.2], "min": 0.1, "max": 10.0, "about": "Relic rest: axe (seconds)"}, "Cool.flask": {"def": [1.8], "min": 0.1, "max": 10.0, "about": "Relic rest: flask (seconds)"}, "Cool.coil": {"def": [2.4], "min": 0.1, "max": 10.0, "about": "Relic rest: coil (seconds)"}, "Cool.gun": {"def": [0.3], "min": 0.05, "max": 5.0, "about": "Relic rest: pistol (seconds)"}};                                    // the game's numbers: defaults and limits (from Tuning.cs)
+const REPO = "detroit0s/stranded-ashen-relics";
+let releases = [], tunings = [];
+
+function setTab(t) {
+  ["app", "rel"].forEach(id => $(id).hidden = id !== t);
+  document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t));
+  if (t === "rel") loadRel();
+}
+
+function renderVersions() {
+  const by = new Map();
+  for (const r of rows) { if (!by.has(r.version)) by.set(r.version, []); by.get(r.version).push(r); }
+  const vnum = v => (v || "").replace(/^v/, "").split(".").map(Number);
+  const out = [...by.entries()].map(([v, rs]) => {
+    const sess = new Map(); rs.forEach(r => sess.set(r.tester + r.session, Math.max(sess.get(r.tester + r.session) || 0, r.play_seconds || 0)));
+    const played = [...sess.values()].reduce((a, b) => a + b, 0);
+    const wins = rs.filter(r => r.event === "boss_win").length, losses = rs.filter(r => r.event === "boss_loss").length;
+    const falls = rs.filter(r => r.event === "death" || r.event === "boss_loss").length;
+    return { version: v, testers: new Set(rs.map(r => r.tester)).size, sessions: sess.size, played, wins, losses,
+             rate: wins + losses ? wins / (wins + losses) * 100 : null, falls, perHour: played > 600 ? falls / (played / 3600) : null, first: rs[rs.length - 1].received_at };
+  }).sort((a, b) => { const x = vnum(a.version), y = vnum(b.version); for (let i = 0; i < 4; i++) if ((x[i] || 0) !== (y[i] || 0)) return (y[i] || 0) - (x[i] || 0); return 0; });
+  table($("versions"), [
+    { k: "version", label: "Version" }, { k: "first", label: "First seen", fmt: v => esc(ago(v)) }, { k: "testers", label: "Testers", num: 1 },
+    { k: "sessions", label: "Sessions", num: 1 }, { k: "played", label: "Played", num: 1, fmt: v => hm(v) },
+    { k: "wins", label: "Guardians beaten", num: 1, cls: () => "good" }, { k: "losses", label: "Guardian losses", num: 1, cls: () => "bad" },
+    { k: "rate", label: "Win rate", num: 1, fmt: v => v == null ? "–" : Math.round(v) + "%" },
+    { k: "falls", label: "Falls", num: 1 }, { k: "perHour", label: "Falls per hour", num: 1, fmt: v => v == null ? "–" : v.toFixed(1) },
+  ], out);
+}
+
+async function loadRel() {
+  renderVersions();
+  const r = await db.from("game_releases").select("*").order("created_at", { ascending: false });
+  const t = await db.from("game_tuning").select("*").order("id", { ascending: false });
+  if (r.error || t.error) { $("rMsg").textContent = "Run Tools/Beta/releases.sql in Supabase first (" + (r.error || t.error).message + ")"; $("rMsg").className = "msg no"; }
+  releases = r.data || []; tunings = t.data || [];
+  renderReleases(); renderTuning(); renderTunings();
+}
+
+function renderReleases() {
+  table($("releases"), [
+    { k: "version", label: "Version", fmt: v => "v" + esc(v) }, { k: "status", label: "Status", fmt: v => `<span class="pill ${v}">${v}</span>` },
+    { k: "title", label: "Title" }, { k: "published_at", label: "Live since", fmt: v => v ? esc(ago(v)) : "–" },
+    { k: "mac_url", label: "macOS", fmt: (v, r) => v && r.mac_sha256 ? "✓" : "–" }, { k: "android_url", label: "Android", fmt: (v, r) => v && r.android_sha256 ? "✓" : "–" },
+    { k: "x", label: "", fmt: (v, r) => (r.status === "live" ? `<button data-act="draft" data-v="${esc(r.version)}">Back to draft</button>` : `<button class="primary" data-act="live" data-v="${esc(r.version)}">Make live</button> <button class="danger" data-act="del" data-v="${esc(r.version)}">Delete</button>`) + ` <button data-act="edit" data-v="${esc(r.version)}">Edit</button>` },
+  ], releases);
+  document.querySelectorAll("#releases button[data-act]").forEach(b => b.onclick = () => relAct(b.dataset.act, b.dataset.v));
+}
+
+async function relAct(act, v) {
+  const r = releases.find(x => x.version === v);
+  if (act === "edit") { fillForm(r); return; }
+  if (act === "del" && !confirm("Delete the draft v" + v + "?")) return;
+  const q = act === "del" ? db.from("game_releases").delete().eq("version", v)
+          : db.from("game_releases").update(act === "live" ? { status: "live", published_at: r.published_at || new Date().toISOString() } : { status: "draft" }).eq("version", v);
+  const { error } = await q;
+  msg("rMsg", error ? error.message : (act === "live" ? `v${v} is live: players get it the next time they open the game.` : "Done."), !error);
+  loadRel();
+}
+
+function fillForm(r) {
+  $("rVersion").value = r.version || ""; $("rTitle").value = r.title || ""; $("rNotes").value = r.notes || "";
+  $("rMacUrl").value = r.mac_url || ""; $("rMacSha").value = r.mac_sha256 || ""; $("rMacSize").value = r.mac_size || "";
+  $("rApkUrl").value = r.android_url || ""; $("rApkSha").value = r.android_sha256 || ""; $("rApkSize").value = r.android_size || "";
+  $("rWinUrl").value = r.windows_url || $("rWinUrl").value;
+}
+
+function msg(id, text, ok) { $(id).textContent = text; $(id).className = "msg " + (ok ? "ok" : "no"); }
+
+// the GitHub release has the files: their links, sizes and SHA-256 fingerprints, and the notes
+async function fillFromGitHub() {
+  const v = $("rVersion").value.trim().replace(/^v/, "");
+  if (!/^\d+(\.\d+){1,3}$/.test(v)) { msg("rFillMsg", "Type a version like 0.18.6 first.", false); return; }
+  msg("rFillMsg", "Asking GitHub…", true);
+  const res = await fetch(`https://api.github.com/repos/${REPO}/releases/tags/v${v}`);
+  if (!res.ok) { msg("rFillMsg", `GitHub has no release v${v} yet (${res.status}).`, false); return; }
+  const g = await res.json();
+  const sha = a => a && a.digest && a.digest.startsWith("sha256:") ? a.digest.slice(7) : "";
+  const mac = g.assets.find(a => /macOS\.zip$/i.test(a.name)), apk = g.assets.find(a => /\.apk$/i.test(a.name));
+  fillForm({ version: v, title: g.name || ("v" + v), notes: notesFrom(g.body || ""),
+             mac_url: mac && mac.browser_download_url, mac_sha256: sha(mac), mac_size: mac && mac.size,
+             android_url: apk && apk.browser_download_url, android_sha256: sha(apk), android_size: apk && apk.size });
+  const missing = [mac ? (sha(mac) ? "" : "macOS fingerprint") : "macOS zip", apk ? (sha(apk) ? "" : "Android fingerprint") : "Android APK"].filter(Boolean);
+  msg("rFillMsg", missing.length ? "Filled in, but missing: " + missing.join(", ") : "Filled in from GitHub.", !missing.length);
+}
+
+function notesFrom(body) {
+  let s = body.split("\n## Download")[0].replace(/^## What's new in [^\n]*\n/, "");
+  s = s.replace(/\*\*/g, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/^[-*] /gm, "- ").trim();
+  return s.slice(0, 1900);
+}
+
+async function saveRelease(live) {
+  const v = $("rVersion").value.trim().replace(/^v/, "");
+  if (!/^\d+(\.\d+){1,3}$/.test(v)) { msg("rMsg", "The version must look like 0.18.6.", false); return; }
+  const n = id => { const x = parseInt($(id).value, 10); return isFinite(x) ? x : null; };
+  const row = { version: v, title: $("rTitle").value.trim() || null, notes: $("rNotes").value.trim() || null,
+    mac_url: $("rMacUrl").value.trim() || null, mac_sha256: $("rMacSha").value.trim().toLowerCase() || null, mac_size: n("rMacSize"),
+    android_url: $("rApkUrl").value.trim() || null, android_sha256: $("rApkSha").value.trim().toLowerCase() || null, android_size: n("rApkSize"),
+    windows_url: $("rWinUrl").value.trim() || null, status: live ? "live" : "draft" };
+  for (const [u, s, what] of [[row.mac_url, row.mac_sha256, "macOS"], [row.android_url, row.android_sha256, "Android"]])
+    if (u && !(/^https:\/\/github\.com\/detroit0s\/stranded-ashen-relics\/releases\/download\//.test(u) && /^[0-9a-f]{64}$/.test(s || "")))
+      { msg("rMsg", `The ${what} file must be on this game's GitHub releases, with its 64-character SHA-256 (the game refuses anything else).`, false); return; }
+  const old = releases.find(x => x.version === v);
+  if (live) row.published_at = (old && old.published_at) || new Date().toISOString();
+  const { error } = await db.from("game_releases").upsert(row);
+  msg("rMsg", error ? error.message : live ? `v${v} is live: players get it the next time they open the game.` : `v${v} saved as a draft.`, !error);
+  loadRel();
+}
+
+// ---- tuning: the numbers, as the active set has them (or the defaults)
+function activeValues() { const a = tunings.find(t => t.active); return a ? a.values : {}; }
+function renderTuning() {
+  const act = activeValues(), names = ["Easy", "Normal", "Hard", "Extreme"];
+  let h = "<thead><tr><th>Number</th><th>What it does</th>" + names.map(n => `<th class="num">${n}</th>`).join("") + "<th>Limits</th></tr></thead><tbody>";
+  for (const [k, t] of Object.entries(TUNING)) {
+    const cur = Array.isArray(act[k]) && act[k].length === t.def.length ? act[k] : t.def;
+    h += `<tr><td>${esc(k)}</td><td class="dim">${esc(t.about)}</td>` + (t.def.length === 1
+      ? `<td colspan="4"><input data-k="${esc(k)}" data-i="0" data-was="${cur[0]}" value="${cur[0]}"> <span class="dim">(all difficulties; default ${t.def[0]})</span></td>`
+      : cur.map((v, i) => `<td class="num"><input data-k="${esc(k)}" data-i="${i}" data-was="${v}" value="${v}" title="default ${t.def[i]}"></td>`).join("")) +
+      `<td class="dim">${t.min} – ${t.max}</td></tr>`;
+  }
+  $("tune").innerHTML = h + "</tbody>";
+  $("tune").querySelectorAll("input").forEach(inp => inp.oninput = () => {
+    const t = TUNING[inp.dataset.k], v = parseFloat(inp.value);
+    inp.classList.toggle("bad", !(isFinite(v) && v >= t.min && v <= t.max));
+    inp.classList.toggle("changed", isFinite(v) && v !== parseFloat(inp.dataset.was));
+  });
+}
+
+function renderTunings() {
+  table($("tunings"), [
+    { k: "id", label: "#", num: 1 }, { k: "label", label: "Name" }, { k: "notes", label: "Notes" }, { k: "created_at", label: "Made", fmt: v => esc(ago(v)) },
+    { k: "active", label: "", fmt: (v, r) => v ? '<span class="pill live">active</span>' : `<button data-id="${r.id}">Make active</button>` },
+  ], tunings);
+  document.querySelectorAll("#tunings button[data-id]").forEach(b => b.onclick = () => activate(+b.dataset.id));
+}
+
+async function deactivateAll() { return db.from("game_tuning").update({ active: false }).eq("active", true); }
+
+async function activate(id) {
+  let r = await deactivateAll();
+  if (!r.error) r = await db.from("game_tuning").update({ active: true }).eq("id", id);
+  msg("tMsg", r.error ? r.error.message : `Set #${id} is active: players get it the next time they open the game.`, !r.error);
+  loadRel();
+}
+
+async function saveTuning() {
+  const values = {}; let bad = 0;
+  $("tune").querySelectorAll("input").forEach(inp => {
+    const k = inp.dataset.k, t = TUNING[k], v = parseFloat(inp.value);
+    if (!(isFinite(v) && v >= t.min && v <= t.max)) bad++;
+    (values[k] = values[k] || t.def.slice())[+inp.dataset.i] = v;
+  });
+  if (bad) { msg("tMsg", `${bad} number(s) are outside their limits (red).`, false); return; }
+  for (const k of Object.keys(values)) if (values[k].every((v, i) => v === TUNING[k].def[i])) delete values[k];    // only what differs
+  let r = await deactivateAll();
+  if (!r.error) r = await db.from("game_tuning").insert({ label: $("tLabel").value.trim() || null, notes: $("tNotes").value.trim() || null, values, active: true });
+  msg("tMsg", r.error ? r.error.message : "Saved and active: players get it the next time they open the game.", !r.error);
+  if (!r.error) { $("tLabel").value = ""; $("tNotes").value = ""; }
+  loadRel();
+}
+
+async function resetTuning() {
+  if (!confirm("Go back to the game's built-in numbers for everyone?")) return;
+  const r = await deactivateAll();
+  msg("tMsg", r.error ? r.error.message : "No set is active: players use the built-in numbers from their next start.", !r.error);
+  loadRel();
+}
+
 async function show() {
   const { data: { session } } = await db.auth.getSession();
-  $("login").hidden = !!session; $("app").hidden = !session; $("refresh").hidden = $("logout").hidden = !session;
+  $("login").hidden = !!session; $("app").hidden = !session; $("rel").hidden = true; $("tabs").hidden = $("refresh").hidden = $("logout").hidden = !session;
   $("who").textContent = session ? session.user.email : "";
   if (session) load();
 }
@@ -241,8 +466,11 @@ else {
     if (error) $("err").textContent = error.message; else { $("password").value = ""; show(); }
   };
   $("logout").onclick = async () => { await db.auth.signOut(); rows = []; show(); };
-  $("refresh").onclick = load;
+  $("refresh").onclick = () => { load(); if (!$("rel").hidden) loadRel(); };
   ["fDiff", "fVer", "fTester"].forEach(id => $(id).onchange = render);
+  document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => setTab(b.dataset.tab));
+  $("rFill").onclick = fillFromGitHub; $("rDraft").onclick = () => saveRelease(false); $("rLive").onclick = () => saveRelease(true);
+  $("tSave").onclick = saveTuning; $("tReset").onclick = resetTuning;
   show();
 }
 </script>
