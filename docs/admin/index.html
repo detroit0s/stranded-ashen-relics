@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>STRANDED beta stats</title>
+<style>
+  :root { --bg:#120c0b; --panel:#1d1513; --line:#3a2b25; --text:#eadfcf; --dim:#a8998a; --gold:#e8b85a; --good:#8fd18a; --bad:#e8796a; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { display:flex; align-items:center; gap:16px; padding:14px 20px; border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--bg); z-index:2; }
+  header h1 { font-size:16px; letter-spacing:.12em; color:var(--gold); margin:0; flex:1; }
+  main { max-width:1280px; margin:0 auto; padding:16px 20px 60px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin:14px 0; overflow-x:auto; }
+  .card h2 { font-size:13px; letter-spacing:.1em; color:var(--gold); margin:0 0 10px; text-transform:uppercase; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; }
+  .stat { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px 14px; }
+  .stat b { display:block; font-size:22px; color:var(--text); font-variant-numeric:tabular-nums; }
+  .stat span { color:var(--dim); font-size:12px; }
+  table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; }
+  th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th { color:var(--dim); font-weight:600; font-size:12px; cursor:pointer; user-select:none; }
+  tr:hover td { background:#2a1f1b; }
+  td.num, th.num { text-align:right; }
+  .good { color:var(--good); } .bad { color:var(--bad); } .dim { color:var(--dim); }
+  button, select, input { font:inherit; color:var(--text); background:#2a1f1b; border:1px solid var(--line); border-radius:6px; padding:6px 10px; }
+  button { cursor:pointer; } button:hover { border-color:var(--gold); }
+  #login { max-width:360px; margin:12vh auto; }
+  #login input { width:100%; margin:6px 0 12px; }
+  #login button { width:100%; background:var(--gold); color:#1a120f; border:0; font-weight:700; padding:9px; }
+  .note { color:var(--dim); font-size:12px; }
+  #err { color:var(--bad); min-height:1.4em; }
+  .filters { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  @media (max-width:600px) { header { flex-wrap:wrap; } main { padding:12px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>STRANDED · BETA STATS</h1>
+  <span id="who" class="note"></span>
+  <button id="refresh" hidden>Refresh</button>
+  <button id="logout" hidden>Sign out</button>
+</header>
+<main>
+  <section id="setup" class="card" hidden>
+    <h2>Not set up yet</h2>
+    <p>Fill in <code>Assets/Stranded/Resources/beta_stats.json</code> (see <code>Tools/Beta/README.md</code>) and rebuild the site.</p>
+  </section>
+
+  <form id="login" class="card" hidden>
+    <h2>Sign in</h2>
+    <label>Email <input id="email" type="email" autocomplete="username" required></label>
+    <label>Password <input id="password" type="password" autocomplete="current-password" required></label>
+    <button type="submit">Sign in</button>
+    <p id="err"></p>
+    <p class="note">Only the account added in Supabase can read the stats.</p>
+  </form>
+
+  <div id="app" hidden>
+    <div class="filters card">
+      <label>Difficulty <select id="fDiff"><option value="">all</option></select></label>
+      <label>Version <select id="fVer"><option value="">all</option></select></label>
+      <label>Tester <select id="fTester"><option value="">all</option></select></label>
+      <span class="note" id="loaded"></span>
+    </div>
+    <div class="stats" id="totals"></div>
+    <section class="card"><h2>Testers</h2><table id="testers"></table></section>
+    <section class="card"><h2>Guardian fights</h2><table id="bosses"></table>
+      <p class="note">Losses are falls during the fight. Fight time and health left are averages over wins.</p></section>
+    <section class="card"><h2>Where testers fall</h2><table id="deaths"></table></section>
+    <section class="card"><h2>Recent events</h2><table id="events"></table></section>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const URL_ = "", KEY = "";
+const $ = id => document.getElementById(id);
+let db, rows = [];
+
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function ago(t) {
+  const s = (Date.now() - new Date(t)) / 1000;
+  if (s < 90) return Math.round(s) + " s ago"; if (s < 5400) return Math.round(s / 60) + " min ago";
+  if (s < 129600) return Math.round(s / 3600) + " h ago"; return Math.round(s / 86400) + " d ago";
+}
+function hm(sec) { sec = Math.round(sec || 0); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60); return h ? `${h} h ${m} min` : `${m} min`; }
+function guardianOf(d) { return (d || "").split(" ")[0]; }
+function num(re, d) { const m = (d || "").match(re); return m ? +m[1] : null; }
+function avg(a) { return a.length ? a.reduce((x, y) => x + y, 0) / a.length : null; }
+
+// a table whose headers sort it
+function table(el, cols, data) {
+  let key = el.dataset.sort || null, dir = +(el.dataset.dir || -1);
+  const draw = () => {
+    const d = key == null ? data : [...data].sort((a, b) => {
+      const x = a[key], y = b[key];
+      return (x == null) - (y == null) || (x > y ? 1 : x < y ? -1 : 0) * dir;
+    });
+    el.innerHTML = "<thead><tr>" + cols.map(c => `<th class="${c.num ? "num" : ""}" data-k="${c.k}">${esc(c.label)}${key === c.k ? (dir > 0 ? " ▲" : " ▼") : ""}</th>`).join("") + "</tr></thead><tbody>" +
+      (d.length ? d.map(r => "<tr>" + cols.map(c => `<td class="${c.num ? "num " : ""}${c.cls ? c.cls(r) : ""}">${c.fmt ? c.fmt(r[c.k], r) : esc(r[c.k])}</td>`).join("") + "</tr>").join("")
+                : `<tr><td class="dim" colspan="${cols.length}">nothing yet</td></tr>`) + "</tbody>";
+    el.querySelectorAll("th").forEach(th => th.onclick = () => { const k = th.dataset.k; dir = key === k ? -dir : -1; key = k; el.dataset.sort = k; el.dataset.dir = dir; draw(); });
+  };
+  draw();
+}
+
+function render() {
+  const fd = $("fDiff").value, fv = $("fVer").value, ft = $("fTester").value;
+  const R = rows.filter(r => (!fd || r.difficulty === fd) && (!fv || r.version === fv) && (!ft || r.tester === ft));
+
+  // testers: their latest row, and totals across their sessions
+  const by = new Map();
+  for (const r of R) { if (!by.has(r.tester)) by.set(r.tester, []); by.get(r.tester).push(r); }
+  const testers = [...by.entries()].map(([t, rs]) => {
+    const last = rs[0];                                   // rows come newest first
+    const sessions = new Map(); for (const r of rs) sessions.set(r.session, Math.max(sessions.get(r.session) || 0, r.play_seconds || 0));
+    return {
+      tester: t, seen: last.received_at, version: last.version, platform: last.platform, difficulty: last.difficulty,
+      where: last.scene + (last.room ? " · " + last.room : ""), relics: last.relics, max_hp: last.max_hp, upgrades: last.upgrades,
+      played: [...sessions.values()].reduce((a, b) => a + b, 0), sessions: sessions.size,
+      deaths: Math.max(...rs.map(r => r.total_deaths || 0)),
+      wins: rs.filter(r => r.event === "boss_win").length, losses: rs.filter(r => r.event === "boss_loss").length,
+    };
+  });
+  table($("testers"), [
+    { k: "tester", label: "Tester" }, { k: "seen", label: "Last seen", fmt: v => esc(ago(v)) },
+    { k: "version", label: "Version" }, { k: "platform", label: "Platform" }, { k: "difficulty", label: "Difficulty" },
+    { k: "where", label: "Where" }, { k: "relics", label: "Relics", num: 1 }, { k: "max_hp", label: "Max HP", num: 1 },
+    { k: "upgrades", label: "Upgrades" }, { k: "played", label: "Played", num: 1, fmt: v => hm(v) },
+    { k: "sessions", label: "Sessions", num: 1 }, { k: "deaths", label: "Deaths", num: 1 },
+    { k: "wins", label: "Boss wins", num: 1, cls: () => "good" }, { k: "losses", label: "Boss losses", num: 1, cls: () => "bad" },
+  ], testers);
+
+  // Guardians
+  const g = new Map();
+  for (const r of R) {
+    if (!["boss_start", "boss_win", "boss_loss"].includes(r.event)) continue;
+    const id = guardianOf(r.detail), key = id + "|" + r.difficulty;
+    if (!g.has(key)) g.set(key, { guardian: id, name: (r.detail || "").split(";")[0].slice(id.length + 1), difficulty: r.difficulty, starts: 0, wins: 0, losses: 0, t: [], hp: [], who: new Set() });
+    const e = g.get(key); e.who.add(r.tester);
+    if (r.event === "boss_start") e.starts++;
+    if (r.event === "boss_win") { e.wins++; const s = num(/; (\d+) s/, r.detail), h = num(/health left (\d+)/, r.detail); if (s != null) e.t.push(s); if (h != null && r.max_hp) e.hp.push(h / r.max_hp * 100); }
+    if (r.event === "boss_loss") e.losses++;
+  }
+  table($("bosses"), [
+    { k: "guardian", label: "Guardian" }, { k: "name", label: "" }, { k: "difficulty", label: "Difficulty" },
+    { k: "testers", label: "Testers", num: 1 }, { k: "wins", label: "Wins", num: 1, cls: () => "good" }, { k: "losses", label: "Losses", num: 1, cls: () => "bad" },
+    { k: "rate", label: "Win rate", num: 1, fmt: v => v == null ? "–" : Math.round(v) + "%" },
+    { k: "time", label: "Fight time", num: 1, fmt: v => v == null ? "–" : Math.round(v) + " s" },
+    { k: "hp", label: "Health left", num: 1, fmt: v => v == null ? "–" : Math.round(v) + "%" },
+  ], [...g.values()].map(e => ({ ...e, testers: e.who.size, rate: e.wins + e.losses ? e.wins / (e.wins + e.losses) * 100 : null, time: avg(e.t), hp: avg(e.hp) })));
+
+  // where people fall
+  const d = new Map();
+  for (const r of R) if (r.event === "death" || r.event === "boss_loss") { const k = r.scene + (r.room ? " · " + r.room : ""); d.set(k, (d.get(k) || 0) + 1); }
+  table($("deaths"), [{ k: "place", label: "Place" }, { k: "n", label: "Falls", num: 1 }], [...d.entries()].map(([place, n]) => ({ place, n })).sort((a, b) => b.n - a.n).slice(0, 25));
+
+  table($("events"), [
+    { k: "received_at", label: "When", fmt: v => esc(ago(v)) }, { k: "tester", label: "Tester" }, { k: "event", label: "Event",
+      cls: r => r.event === "boss_win" ? "good" : r.event === "boss_loss" || r.event === "death" ? "bad" : "" },
+    { k: "detail", label: "Detail" }, { k: "scene", label: "Scene" }, { k: "room", label: "Room" }, { k: "difficulty", label: "Difficulty" },
+    { k: "hp", label: "HP", num: 1, fmt: (v, r) => v == null ? "" : `${v}/${r.max_hp}` }, { k: "version", label: "Version" },
+  ], R.slice(0, 150));
+
+  const wins = R.filter(r => r.event === "boss_win").length, losses = R.filter(r => r.event === "boss_loss").length;
+  $("totals").innerHTML = [
+    [testers.length, "testers"], [testers.reduce((a, t) => a + t.sessions, 0), "sessions"], [hm(testers.reduce((a, t) => a + t.played, 0)), "played in all"],
+    [testers.reduce((a, t) => a + t.deaths, 0), "deaths"], [wins, "Guardians beaten"], [losses, "Guardian losses"],
+  ].map(([v, l]) => `<div class="stat"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join("");
+}
+
+function fillFilter(sel, values) {
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">all</option>' + [...new Set(values)].filter(Boolean).sort().map(v => `<option>${esc(v)}</option>`).join("");
+  sel.value = [...sel.options].some(o => o.value === cur) ? cur : "";
+}
+
+async function load() {
+  $("loaded").textContent = "loading…";
+  const all = [];
+  for (let from = 0; from < 50000; from += 1000) {                 // the API hands out 1000 rows at a time
+    const { data, error } = await db.from("playtest_events").select("*").order("received_at", { ascending: false }).range(from, from + 999);
+    if (error) { $("loaded").textContent = "couldn't load: " + error.message; return; }
+    all.push(...data);
+    if (data.length < 1000) break;
+  }
+  rows = all;
+  fillFilter($("fDiff"), rows.map(r => r.difficulty)); fillFilter($("fVer"), rows.map(r => r.version)); fillFilter($("fTester"), rows.map(r => r.tester));
+  $("loaded").textContent = `${rows.length} events · updated ${new Date().toLocaleTimeString()}`;
+  render();
+}
+
+async function show() {
+  const { data: { session } } = await db.auth.getSession();
+  $("login").hidden = !!session; $("app").hidden = !session; $("refresh").hidden = $("logout").hidden = !session;
+  $("who").textContent = session ? session.user.email : "";
+  if (session) load();
+}
+
+if (!URL_.startsWith("https://") || !KEY || KEY.startsWith("%%")) { $("setup").hidden = false; }
+else {
+  db = supabase.createClient(URL_, KEY);
+  $("login").onsubmit = async e => {
+    e.preventDefault(); $("err").textContent = "";
+    const { error } = await db.auth.signInWithPassword({ email: $("email").value, password: $("password").value });
+    if (error) $("err").textContent = error.message; else { $("password").value = ""; show(); }
+  };
+  $("logout").onclick = async () => { await db.auth.signOut(); rows = []; show(); };
+  $("refresh").onclick = load;
+  ["fDiff", "fVer", "fTester"].forEach(id => $(id).onchange = render);
+  show();
+}
+</script>
+</body>
+</html>

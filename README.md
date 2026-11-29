@@ -14,7 +14,7 @@ A top-down action-adventure in the spirit of Zelda. The colony-ship *Perdita* ha
 
 One app for both Apple Silicon and Intel Macs.
 
-1. Download `STRANDED-v0.18.2-macOS.zip` and double-click it to unzip `STRANDED.app`.
+1. Download `STRANDED-v0.18.3-macOS.zip` and double-click it to unzip `STRANDED.app`.
 2. The first time, **right-click the app ▸ Open**, then click **Open** again. The game isn't notarized by Apple, so macOS asks once.
    If it still refuses, go to **System Settings ▸ Privacy & Security** and click **Open Anyway**.
 
@@ -22,7 +22,7 @@ One app for both Apple Silicon and Intel Macs.
 
 For Android 7.1 or newer, on a 64-bit phone or tablet.
 
-1. Download `STRANDED-v0.18.2-android.apk` on your phone (or copy it over from a computer) and open it.
+1. Download `STRANDED-v0.18.3-android.apk` on your phone (or copy it over from a computer) and open it.
 2. The game isn't on the Play Store, so Android asks first: tap **Settings**, allow installing from that app (your browser or Files), then tap **Install**. If Play Protect warns about an unknown app, choose **Install anyway**.
 
 ## What's inside
