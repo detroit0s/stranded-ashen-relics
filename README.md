@@ -14,14 +14,14 @@ A top-down action-adventure in the spirit of Zelda. The colony-ship *Perdita* ha
 
 For 64-bit Windows 10 or 11.
 
-1. Download `STRANDED-v0.18.8-Windows.zip`, unzip it anywhere and run `STRANDED.exe`.
+1. The v0.21 Windows build is coming shortly. For now, download `STRANDED-v0.18.8-Windows.zip` from the [v0.18.8 release](https://github.com/detroit0s/stranded-ashen-relics/releases/tag/v0.18.8), unzip it anywhere and run `STRANDED.exe`.
 2. If Windows says **"Windows protected your PC"**, click **More info ▸ Run anyway**. The game isn't signed, so Windows asks once.
 
 ### macOS
 
 One app for both Apple Silicon and Intel Macs.
 
-1. Download `STRANDED-v0.18.8-macOS.zip` and double-click it to unzip `STRANDED.app`.
+1. Download `STRANDED-v0.21-macOS.zip` and double-click it to unzip `STRANDED.app`.
 2. The first time, **right-click the app ▸ Open**, then click **Open** again. The game isn't notarized by Apple, so macOS asks once.
    If it still refuses, go to **System Settings ▸ Privacy & Security** and click **Open Anyway**.
 
@@ -29,20 +29,21 @@ One app for both Apple Silicon and Intel Macs.
 
 For Android 7.1 or newer, on a 64-bit phone or tablet.
 
-1. Download `STRANDED-v0.18.8-android.apk` on your phone (or copy it over from a computer) and open it.
+1. Download `STRANDED-v0.21-android.apk` on your phone (or copy it over from a computer) and open it.
 2. The game isn't on the Play Store, so Android asks first: tap **Settings**, allow installing from that app (your browser or Files), then tap **Install**. If Play Protect warns about an unknown app, choose **Install anyway**.
 
 ## What's inside
 
 - **Karush**: 9 regions with sealed passes, beacons for fast travel and a world map, and a dozen landmarks in each: wrecks of the Perdita, skeletons of old beasts, tribe shrines, stone circles, silent machines
-- **Houses you can walk into**: 14 rooms, from crew bunkhouses to fireside cabins, some with somebody at home
+- **Haven**, a walled city built from an older wreck, and the **Foundry**, an outpost grown into a factory town — streets full of people, and trades you can step into: the outfitter, the apothecary, the smith's forge, the town hall, the watchtower and the factory floor
+- **Houses you can walk into**: around 40 rooms, from crew bunkhouses and fireside cabins to Haven's shops and the Foundry's forge, many with somebody at home
 - **Things to cut, smash and dig up**: tall grass, pots, crates, barrels and bushes, and buried caches
 - **8 dimensions and 12 Echo Rifts**: puzzle rooms floating over the void, each dungeon with a twist of its own
 - **A sun that moves**: every relic-heart you take drags Karush's sun closer to dusk, and the world changes with it
 - **Light and shade**: fires, lamps and Guardian beams light the ground; every region has its own light, the dungeons and the night are dark, and everything casts a shadow that grows longer as the sun sinks
 - **Four Dustborn verses to sing**, **relic-hearts to wear**, fishing, a shooting range and a trading chain
 - **8 Relic Guardians**, **THE UNMADE** in three shapes, and **7 mini-bosses**
-- **7 relic powers**, **36 people** to meet, **21 side quests**, **7 hunts** and **73 codex entries**
+- **7 relic powers**, **48 people** to meet, **21 side quests**, **7 hunts** and **73 codex entries**
 - **Four difficulties** (up to Extreme, where no foe keeps a rhythm), chosen when you start a new journey, and **three endings**
 - **An original soundtrack**: themes for the title, villages, dimensions and Guardian battles, ambience for every region, and 83 sound effects
 
