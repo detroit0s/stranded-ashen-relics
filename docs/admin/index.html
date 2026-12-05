@@ -123,6 +123,12 @@
       <div class="row"><button id="rDraft">Save as draft</button><button id="rLive" class="primary">Save and make live</button><span class="msg" id="rMsg"></span></div>
     </section>
 
+    <section class="card"><h2>Downloadable content</h2>
+      <p class="note">Switch an expansion on or off for everyone. The game (v0.21 and later) reads this when it starts, and keeps it for the next start, so a change reaches players without a new build. The content is in every build either way — this only shows or hides it. (A build made with the expansion forced on, and the editor, always have it.)</p>
+      <table id="dlc"></table>
+      <span class="msg" id="dMsg"></span>
+    </section>
+
     <section class="card"><h2>Live tuning</h2>
       <p class="note">The game reads the <b>active</b> set when it starts (and keeps it for the next start), so a change reaches every player without a new build. Values outside a number's limits are refused. Cells you changed from the active set are highlighted.</p>
       <p class="note">Each store has its own active set: try numbers on the itch.io playtest first, then give them to Steam. Players on a Steam beta branch get the <b>Steam beta</b> set, or the Steam one if that has none.</p>
@@ -357,7 +363,7 @@ function renderAchievements(R, testers) {
 // ================================================================ the second page: versions, releases, tuning
 const TUNING = {"EnemyHp": {"def": [1.0, 1.4, 1.9, 2.3], "min": 0.2, "max": 10.0, "about": "Foes: health"}, "EnemyDmg": {"def": [0.7, 1.25, 1.6, 1.9], "min": 0.1, "max": 10.0, "about": "Foes: damage"}, "EnemyCooldown": {"def": [1.25, 0.85, 0.7, 0.62], "min": 0.2, "max": 5.0, "about": "Foes: wait between attacks"}, "EnemyWindup": {"def": [1.15, 1.0, 0.85, 0.78], "min": 0.3, "max": 3.0, "about": "Foes: wind-up before a blow"}, "BossHp": {"def": [1.25, 2.25, 2.85, 3.3], "min": 0.2, "max": 10.0, "about": "Guardians: health"}, "BossDmg": {"def": [0.7, 1.2, 1.5, 1.75], "min": 0.1, "max": 10.0, "about": "Guardians: damage"}, "BossCooldown": {"def": [1.1, 0.8, 0.7, 0.65], "min": 0.2, "max": 5.0, "about": "Guardians: how soon a move comes round again"}, "BossRest": {"def": [1.25, 0.6, 0.45, 0.42], "min": 0.1, "max": 5.0, "about": "Guardians: rest between moves"}, "BossWindup": {"def": [1.05, 0.8, 0.7, 0.68], "min": 0.3, "max": 3.0, "about": "Guardians: wind-up (the telegraph)"}, "BossChain": {"def": [0.0, 0.45, 0.6, 0.6], "min": 0.0, "max": 1.0, "about": "Guardians: chance to go straight into another move"}, "BossLead": {"def": [0.25, 0.6, 0.85, 0.95], "min": 0.0, "max": 1.5, "about": "Guardians: how far ahead of you they aim"}, "BossShotSpeed": {"def": [1.0, 1.15, 1.3, 1.4], "min": 0.4, "max": 3.0, "about": "Guardians: shot speed"}, "BiteWait": {"def": [5.0, 9.0, 13.0, 16.0], "min": 0.0, "max": 60.0, "about": "Boss fights: seconds between bites of food"}, "ShardsDropped": {"def": [0.5, 1.0, 1.0, 1.0], "min": 0.0, "max": 1.0, "about": "Falling: share of shards left in the ash"}, "RiseHealth": {"def": [1.0, 1.0, 0.5, 0.5], "min": 0.1, "max": 1.0, "about": "Falling: health you rise with"}, "Cool.fire": {"def": [1.2], "min": 0.1, "max": 10.0, "about": "Relic rest: fire (seconds)"}, "Cool.axe": {"def": [2.2], "min": 0.1, "max": 10.0, "about": "Relic rest: axe (seconds)"}, "Cool.flask": {"def": [1.8], "min": 0.1, "max": 10.0, "about": "Relic rest: flask (seconds)"}, "Cool.coil": {"def": [2.4], "min": 0.1, "max": 10.0, "about": "Relic rest: coil (seconds)"}, "Cool.gun": {"def": [0.3], "min": 0.05, "max": 5.0, "about": "Relic rest: pistol (seconds)"}};                                    // the game's numbers: defaults and limits (from Tuning.cs)
 const REPO = "detroit0s/stranded-ashen-relics";
-let releases = [], tunings = [];
+let releases = [], tunings = [], dlc = [];
 
 function setTab(t) {
   ["app", "rel"].forEach(id => $(id).hidden = id !== t);
@@ -390,9 +396,29 @@ async function loadRel() {
   renderVersions();
   const r = await db.from("game_releases").select("*").order("created_at", { ascending: false });
   const t = await db.from("game_tuning").select("*").order("id", { ascending: false });
+  const dl = await db.from("game_dlc").select("*");
   if (r.error || t.error) { $("rMsg").textContent = "Run Tools/Beta/releases.sql in Supabase first (" + (r.error || t.error).message + ")"; $("rMsg").className = "msg no"; }
-  releases = r.data || []; tunings = t.data || [];
-  renderReleases(); renderTuning(); renderTunings();
+  if (dl.error) msg("dMsg", "Run Tools/Beta/dlc.sql in Supabase to switch expansions on and off (" + dl.error.message + ")", false);
+  releases = r.data || []; tunings = t.data || []; dlc = dl.data || [];
+  renderReleases(); renderTuning(); renderTunings(); renderDlc();
+}
+
+// ---- downloadable content: on/off switches read by the game at start (game_dlc; Tools/Beta/dlc.sql)
+const DLCS = [{ id: "underneath", name: "Underneath", about: "The dark beneath Haven — a hatch down into a procedural cave with a drone companion, light-and-dark powers and two new bosses. It ships in every build; this just shows or hides it." }];
+function renderDlc() {
+  const on = id => (dlc.find(d => d.id === id) || {}).enabled === true;
+  $("dlc").innerHTML = "<tbody>" + DLCS.map(d =>
+    `<tr><td><b>${esc(d.name)}</b><br><span class="dim">${esc(d.about)}</span></td>`
+    + `<td>${on(d.id) ? '<span class="pill live">on for players</span>' : '<span class="dim">off</span>'}</td>`
+    + `<td>${on(d.id) ? `<button data-off="${esc(d.id)}">Turn off</button>` : `<button class="primary" data-on="${esc(d.id)}">Turn on</button>`}</td></tr>`
+  ).join("") + "</tbody>";
+  $("dlc").querySelectorAll("button[data-on]").forEach(b => b.onclick = () => setDlc(b.dataset.on, true));
+  $("dlc").querySelectorAll("button[data-off]").forEach(b => b.onclick = () => setDlc(b.dataset.off, false));
+}
+async function setDlc(id, on) {
+  const { error } = await db.from("game_dlc").upsert({ id, enabled: on, updated_at: new Date().toISOString() });
+  msg("dMsg", error ? error.message : `${id} is ${on ? "on" : "off"} — players get it the next time they open the game.`, !error);
+  loadRel();
 }
 
 function renderReleases() {

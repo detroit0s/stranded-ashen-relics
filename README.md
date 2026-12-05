@@ -21,7 +21,7 @@ For 64-bit Windows 10 or 11.
 
 One app for both Apple Silicon and Intel Macs.
 
-1. Download `STRANDED-v0.21-macOS.zip` and double-click it to unzip `STRANDED.app`.
+1. Download `STRANDED-v0.21.1-macOS.zip` and double-click it to unzip `STRANDED.app`.
 2. The first time, **right-click the app ▸ Open**, then click **Open** again. The game isn't notarized by Apple, so macOS asks once.
    If it still refuses, go to **System Settings ▸ Privacy & Security** and click **Open Anyway**.
 
@@ -29,12 +29,12 @@ One app for both Apple Silicon and Intel Macs.
 
 For Android 7.1 or newer, on a 64-bit phone or tablet.
 
-1. Download `STRANDED-v0.21-android.apk` on your phone (or copy it over from a computer) and open it.
+1. Download `STRANDED-v0.21.1-android.apk` on your phone (or copy it over from a computer) and open it.
 2. The game isn't on the Play Store, so Android asks first: tap **Settings**, allow installing from that app (your browser or Files), then tap **Install**. If Play Protect warns about an unknown app, choose **Install anyway**.
 
 ### Underneath — an experimental expansion (optional)
 
-The `STRANDED-v0.21-Underneath-*` builds on the [release page](https://github.com/detroit0s/stranded-ashen-relics/releases/tag/v0.21) are the ordinary game with an expansion switched on: a hatch down from Haven into a sprawling procedural cave — six regions that step deeper and darker, a drone companion, light-and-dark powers, and two new bosses. It's a **separate download** and isn't needed to play v0.21; your save carries over either way. On itch.io it's the **Underneath** download.
+The `STRANDED-v0.21.1-Underneath-*` builds on the [release page](https://github.com/detroit0s/stranded-ashen-relics/releases/tag/v0.21.1) are the ordinary game with an expansion switched on: a hatch down from Haven into a sprawling procedural cave — six regions that step deeper and darker, a drone companion, light-and-dark powers, and two new bosses. It's a **separate download** and isn't needed to play v0.21; your save carries over either way. On itch.io it's the **Underneath** download.
 
 ## What's inside
 
