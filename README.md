@@ -32,6 +32,10 @@ For Android 7.1 or newer, on a 64-bit phone or tablet.
 1. Download `STRANDED-v0.21-android.apk` on your phone (or copy it over from a computer) and open it.
 2. The game isn't on the Play Store, so Android asks first: tap **Settings**, allow installing from that app (your browser or Files), then tap **Install**. If Play Protect warns about an unknown app, choose **Install anyway**.
 
+### Underneath — an experimental expansion (optional)
+
+The `STRANDED-v0.21-Underneath-*` builds on the [release page](https://github.com/detroit0s/stranded-ashen-relics/releases/tag/v0.21) are the ordinary game with an expansion switched on: a hatch down from Haven into a sprawling procedural cave — six regions that step deeper and darker, a drone companion, light-and-dark powers, and two new bosses. It's a **separate download** and isn't needed to play v0.21; your save carries over either way. On itch.io it's the **Underneath** download.
+
 ## What's inside
 
 - **Karush**: 9 regions with sealed passes, beacons for fast travel and a world map, and a dozen landmarks in each: wrecks of the Perdita, skeletons of old beasts, tribe shrines, stone circles, silent machines
