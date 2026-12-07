@@ -14,14 +14,14 @@ A top-down action-adventure in the spirit of Zelda. The colony-ship *Perdita* ha
 
 For 64-bit Windows 10 or 11.
 
-1. The v0.22 Windows build is coming shortly. For now, download `STRANDED-v0.18.8-Windows.zip` from the [v0.18.8 release](https://github.com/detroit0s/stranded-ashen-relics/releases/tag/v0.18.8), unzip it anywhere and run `STRANDED.exe`.
+1. The v0.24 Windows build is coming shortly. For now, download `STRANDED-v0.18.8-Windows.zip` from the [v0.18.8 release](https://github.com/detroit0s/stranded-ashen-relics/releases/tag/v0.18.8), unzip it anywhere and run `STRANDED.exe`.
 2. If Windows says **"Windows protected your PC"**, click **More info ▸ Run anyway**. The game isn't signed, so Windows asks once.
 
 ### macOS
 
 One app for both Apple Silicon and Intel Macs.
 
-1. Download `STRANDED-v0.22-macOS.zip` and double-click it to unzip `STRANDED.app`.
+1. Download `STRANDED-v0.24-macOS.zip` and double-click it to unzip `STRANDED.app`.
 2. The first time, **right-click the app ▸ Open**, then click **Open** again. The game isn't notarized by Apple, so macOS asks once.
    If it still refuses, go to **System Settings ▸ Privacy & Security** and click **Open Anyway**.
 
@@ -29,25 +29,28 @@ One app for both Apple Silicon and Intel Macs.
 
 For Android 7.1 or newer, on a 64-bit phone or tablet.
 
-1. Download `STRANDED-v0.22-android.apk` on your phone (or copy it over from a computer) and open it.
+1. Download `STRANDED-v0.24-android.apk` on your phone (or copy it over from a computer) and open it.
 2. The game isn't on the Play Store, so Android asks first: tap **Settings**, allow installing from that app (your browser or Files), then tap **Install**. If Play Protect warns about an unknown app, choose **Install anyway**.
 
-### Underneath — an expansion (optional)
+### Underneath — an expansion
 
-The `STRANDED-v0.22-Underneath-*` builds on the [release page](https://github.com/detroit0s/stranded-ashen-relics/releases/tag/v0.22) are the ordinary game with an expansion switched on: a hatch down from Haven into a sprawling procedural cave — six regions that step deeper and darker, a drone companion, light-and-dark powers, and four lords to face on their own ground. It's a **separate download** and isn't needed to play v0.22; your save carries over either way. On itch.io it's the **Underneath** download.
+The Underneath, a sprawling cave beneath Haven, ships inside the game itself: there's no separate download any more. It switches on for everyone from our side when it opens, with no new download needed, and your save carries over either way.
 
 ## What's inside
 
 - **Karush**: 9 regions with sealed passes, beacons for fast travel and a world map, and a dozen landmarks in each: wrecks of the Perdita, skeletons of old beasts, tribe shrines, stone circles, silent machines
 - **Haven**, a walled city built from an older wreck, and the **Foundry**, an outpost grown into a factory town — streets full of people, and trades you can step into: the outfitter, the apothecary, the smith's forge, the town hall, the watchtower and the factory floor
 - **Houses you can walk into**: around 40 rooms, from crew bunkhouses and fireside cabins to Haven's shops and the Foundry's forge, many with somebody at home
+- **Life on the roads**: caravans under attack, war-parties to ambush, storms that uncover caches, travellers to walk home
+- **The Haven bounty board**: three postings at a time, paid in shards and bounty marks, traded for food, ore, cache maps and new cloak and lantern colours
+- **The First Night**: after the Unmade, Nightborn dens in the tribes' camps, seven homecomings, starfall, two night hunts and an eighth blade
 - **Things to cut, smash and dig up**: tall grass, pots, crates, barrels and bushes, and buried caches
 - **8 dimensions and 12 Echo Rifts**: puzzle rooms floating over the void, each dungeon with a twist of its own
 - **A sun that moves**: every relic-heart you take drags Karush's sun closer to dusk, and the world changes with it
 - **Light and shade**: fires, lamps and Guardian beams light the ground; every region has its own light, the dungeons and the night are dark, and everything casts a shadow that grows longer as the sun sinks
 - **Four Dustborn verses to sing**, **relic-hearts to wear**, fishing, a shooting range and a trading chain
 - **8 Relic Guardians**, **THE UNMADE** in three shapes, and **7 mini-bosses**
-- **7 relic powers**, **48 people** to meet, **21 side quests**, **7 hunts** and **73 codex entries**
+- **7 relic powers**, **49 people** to meet, **21 side quests**, **7 hunts** (and 2 by night) and **83 codex entries**
 - **Four difficulties** (up to Extreme, where no foe keeps a rhythm), chosen when you start a new journey, and **three endings**
 - **An original soundtrack**: themes for the title, villages, dimensions and Guardian battles, ambience for every region, and 83 sound effects
 
