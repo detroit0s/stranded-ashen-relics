@@ -14,7 +14,7 @@ A top-down action-adventure in the spirit of Zelda. The colony-ship *Perdita* ha
 
 For 64-bit Windows 10 or 11.
 
-1. The v0.24.1 Windows build is coming shortly. For now, download `STRANDED-v0.18.8-Windows.zip` from the [v0.18.8 release](https://github.com/detroit0s/stranded-ashen-relics/releases/tag/v0.18.8), unzip it anywhere and run `STRANDED.exe`.
+1. Download `STRANDED-v0.24.1-Windows.zip` from the [latest release](https://github.com/detroit0s/stranded-ashen-relics/releases/latest), unzip it anywhere and run `STRANDED.exe`.
 2. If Windows says **"Windows protected your PC"**, click **More info ▸ Run anyway**. The game isn't signed, so Windows asks once.
 
 ### macOS
