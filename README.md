@@ -14,14 +14,14 @@ A top-down action-adventure in the spirit of Zelda. The colony-ship *Perdita* ha
 
 For 64-bit Windows 10 or 11.
 
-1. Download `STRANDED-v0.26.2-Windows.zip` from the [latest release](https://github.com/detroit0s/stranded-ashen-relics/releases/latest), unzip it anywhere and run `STRANDED.exe`.
+1. Download `STRANDED-v0.27-Windows.zip` from the [latest release](https://github.com/detroit0s/stranded-ashen-relics/releases/latest), unzip it anywhere and run `STRANDED.exe`.
 2. If Windows says **"Windows protected your PC"**, click **More info ▸ Run anyway**. The game isn't signed, so Windows asks once.
 
 ### macOS
 
 One app for both Apple Silicon and Intel Macs.
 
-1. Download `STRANDED-v0.26.2-macOS.zip` and double-click it to unzip `STRANDED.app`.
+1. Download `STRANDED-v0.27-macOS.zip` and double-click it to unzip `STRANDED.app`.
 2. The first time, **right-click the app ▸ Open**, then click **Open** again. The game isn't notarized by Apple, so macOS asks once.
    If it still refuses, go to **System Settings ▸ Privacy & Security** and click **Open Anyway**.
 
@@ -29,7 +29,7 @@ One app for both Apple Silicon and Intel Macs.
 
 For Android 7.1 or newer, on a 64-bit phone or tablet.
 
-1. Download `STRANDED-v0.26.2-android.apk` on your phone (or copy it over from a computer) and open it.
+1. Download `STRANDED-v0.27-android.apk` on your phone (or copy it over from a computer) and open it.
 2. The game isn't on the Play Store, so Android asks first: tap **Settings**, allow installing from that app (your browser or Files), then tap **Install**. If Play Protect warns about an unknown app, choose **Install anyway**.
 
 ### Underneath — an expansion
