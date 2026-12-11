@@ -159,7 +159,20 @@ figure:hover, figure:focus-visible { transform: translateY(-3px); outline: none;
 .player { position: relative; overflow: hidden; background: #000; aspect-ratio: 16/9; cursor: pointer; }
 .player img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s, filter .3s; }
 .player:hover img { transform: scale(1.025); filter: brightness(1.08); }
-.player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.player iframe, .player video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
+
+.update { background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(70,160,160,.16), transparent 75%); }
+.kicker { font: 400 14px/1 var(--px); letter-spacing: .14em; text-transform: uppercase; color: #8fd8d0; margin: 0 0 12px; }
+.ufeat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 24px; }
+.ufeat figure { margin: 0; cursor: pointer; overflow: hidden; }
+.ufeat img { width: 100%; aspect-ratio: 16/9; object-fit: cover; transition: transform .5s, filter .3s; }
+.ufeat figure:hover img { transform: scale(1.04); filter: brightness(1.1); }
+.ufeat figcaption { padding: 12px 14px 15px; }
+.ufeat b { display: block; color: #8fd8d0; font: 400 17px/1.3 var(--px); letter-spacing: .03em; margin-bottom: 6px; }
+.ufeat span { color: var(--body); font-size: 15px; }
+.ubtns { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+@media (max-width: 860px) { .ufeat { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .ufeat { grid-template-columns: 1fr; } }
 .play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: none; border: 0; cursor: pointer;
         display: flex; flex-direction: column; align-items: center; gap: 22px; color: var(--ink); font: 400 16px/1 var(--px); letter-spacing: .08em; text-shadow: 0 2px 8px #000; }
 .play .gem { position: relative; width: 84px; height: 84px; transform: rotate(45deg); background: linear-gradient(135deg, #ffe7a6, #e2a03f 55%, #a8641f);
@@ -360,12 +373,13 @@ dialog.lb .x { top: 18px; right: 18px; transform: none; } dialog.lb .pv { left: 
       <p class="dl-other">Other platforms: <a data-os="windows" href="https://detroit-0s.itch.io/stranded-the-ashen-relics">Windows</a> · <a data-os="mac" href="https://github.com/detroit0s/stranded-ashen-relics/releases/download/v0.28/STRANDED-v0.28-macOS.zip">macOS</a> · <a data-os="android" href="https://github.com/detroit0s/stranded-ashen-relics/releases/download/v0.28/STRANDED-v0.27-android.apk">Android</a> · <a href="https://github.com/detroit0s/stranded-ashen-relics/releases">Every version on GitHub</a></p>
       <p class="dl-other"><b>Underneath</b> — an expansion that already travels inside the game — a cave under Haven twice the size of Karush, with a drone companion, light-and-dark powers and four lords. No separate download: it switches on for everyone when it opens.</p>
     </div></div>
-    <button class="press" aria-label="The story">PRESS START</button>
+    <button class="press" aria-label="The Underneath">PRESS START</button>
   </div>
 </div>
 <div class="wrap"><div class="facts"><div class="fact slab"><span class="ico" aria-hidden="true">⚔</span><b>Top-down action-adventure</b><span>in the spirit of classic Zelda</span></div><div class="fact slab"><span class="ico" aria-hidden="true">◆</span><b>8 dungeons, 8 Guardians</b><span>each one fights its own way</span></div><div class="fact slab"><span class="ico" aria-hidden="true">☀</span><b>10 to 15 hours</b><span>three endings, four difficulties</span></div><div class="fact slab"><span class="ico" aria-hidden="true">✦</span><b>Free playtest</b><span>Windows · macOS · Android</span></div></div></div>
 <nav class="sword" aria-label="STRANDED: The Ashen Relics"><div class="grip"></div><div class="guard"></div><div class="blade">
 <button class="heart" aria-label="Title"><span>Title</span></button>
+<button class="heart" aria-label="The Underneath"><span>The Underneath</span></button>
 <button class="heart" aria-label="The story"><span>The story</span></button>
 <button class="heart" aria-label="A look around"><span>A look around</span></button>
 <button class="heart mid" aria-label="Trailer"><span>Trailer</span></button>
@@ -373,7 +387,14 @@ dialog.lb .x { top: 18px; right: 18px; transform: none; } dialog.lb .pv { left: 
 <button class="heart" aria-label="What&#x27;s inside"><span>What&#x27;s inside</span></button>
 <button class="heart" aria-label="Play"><span>Play</span></button>
 </div></nav>
-<section class="story reveal" id="s1" data-heart><div class="wrap">
+<section class="update reveal" id="s1" data-heart><div class="wrap">
+  <p class="kicker">New · The Underneath</p>
+  <h2>Under Karush, a second world.</h2>
+  <p class="lead">Below Haven, a hatch opens onto a cave twice the size of Karush. The Halcyon fell into it forty years ago, and some of its crew are still down there, keeping their fires lit in the dark. Its ship-drone is waiting to be woken. And at the very bottom, something has been waiting longer.</p>
+  <div class="ufeat"><figure class="slab" role="button" data-full="assets/shot_ember_deep.png" data-cap="Six regions below" aria-label="Six regions below"><img src="assets/thumb_ember_deep.jpg" alt="Six regions below" loading="lazy" width="960" height="540"><figcaption><b>Six regions below</b><span>Each one deeper and darker than the last, from the Halcyon&#x27;s Wake down to the Ember Deep.</span></figcaption></figure><figure class="slab" role="button" data-full="assets/shot_lord_warden.png" data-cap="Four lords of the deep" aria-label="Four lords of the deep"><img src="assets/thumb_lord_warden.jpg" alt="Four lords of the deep" loading="lazy" width="960" height="540"><figcaption><b>Four lords of the deep</b><span>Each waits in its own arena, inside a ring of light that closes round you.</span></figcaption></figure><figure class="slab" role="button" data-full="assets/shot_deep_camp.png" data-cap="The Halcyon&#x27;s lost" aria-label="The Halcyon&#x27;s lost"><img src="assets/thumb_deep_camp.jpg" alt="The Halcyon&#x27;s lost" loading="lazy" width="960" height="540"><figcaption><b>The Halcyon&#x27;s lost</b><span>Five of the crew at their fires, and the rest where they fell, each with something left to find.</span></figcaption></figure><figure class="slab" role="button" data-full="assets/shot_sen.png" data-cap="The Glitched Blade" aria-label="The Glitched Blade"><img src="assets/thumb_sen.jpg" alt="The Glitched Blade" loading="lazy" width="960" height="540"><figcaption><b>The Glitched Blade</b><span>The Halcyon&#x27;s swordsman, forty years on watch in the dark. Draw, then.</span></figcaption></figure><figure class="slab" role="button" data-full="assets/shot_coliseum.png" data-cap="The Coliseum of the Dead" aria-label="The Coliseum of the Dead"><img src="assets/thumb_coliseum.jpg" alt="The Coliseum of the Dead" loading="lazy" width="960" height="540"><figcaption><b>The Coliseum of the Dead</b><span>Three trials at the top of the deep, and a ninth blade for whoever lives through them.</span></figcaption></figure><figure class="slab" role="button" data-full="assets/shot_king.png" data-cap="The King of the Underworld" aria-label="The King of the Underworld"><img src="assets/thumb_king.jpg" alt="The King of the Underworld" loading="lazy" width="960" height="540"><figcaption><b>The King of the Underworld</b><span>At the bottom of the fissure, on a throne: the one the light belonged to.</span></figcaption></figure></div>
+  <div class="ubtns"><a class="btn primary" href="world/#underneath">Explore the Underneath →</a><a class="btn ghost" href="#s3">▶ Watch the new trailer</a></div>
+</div></section>
+<section class="story reveal" id="story" data-heart><div class="wrap">
   <h2>A dead world. Seven sleeping gods. One way off.</h2>
   <p>The colony-ship <b>Perdita</b> fell out of the dark and broke on <b>Karush</b>, a red world of ash and bone under a sun that never sets. You are the Wayfarer, the last of the crew still breathing.</p><p>The ship's core is shattered, and the only power left on Karush beats inside the <b>Relic Guardians</b>: gods the Dustborn locked into machines a thousand years ago. Wake them. Take their hearts. And find out why the Dustborn chose to be unmade rather than face what they had built.</p>
 </div></section>
@@ -405,11 +426,11 @@ dialog.lb .x { top: 18px; right: 18px; transform: none; } dialog.lb .pv { left: 
 </div></section>
 <section class="trailer reveal" id="s3" data-heart><div class="wrap">
   <h2>Watch the trailer</h2>
-  <div class="player slab" data-yt="DrMd32nimXE" data-title="Watch the trailer">
+  <div class="player slab" data-video="assets/trailer_watch.mp4" data-title="The Watch: the Underneath trailer">
     <img src="assets/trailer_poster.jpg" alt="" width="1920" height="1080" loading="lazy">
     <button class="play" aria-label="Play the trailer"><span class="gem"></span><span class="lbl">Play the trailer</span></button>
   </div>
-  <p class="yt-note">Plays from YouTube when you click it. Or watch it on <a href="https://www.youtube.com/watch?v=DrMd32nimXE">YouTube</a></p>
+  <p class="yt-note">The first trailer is still on <a href="https://www.youtube.com/watch?v=DrMd32nimXE">YouTube</a></p>
 </div></section>
 <section class="reveal" id="s4" data-heart><div class="wrap">
   <h2>What's new</h2>
@@ -685,8 +706,14 @@ dialog.lb .x { top: 18px; right: 18px; transform: none; } dialog.lb .pv { left: 
     btn.addEventListener('click', () => setMusic(btn.getAttribute('aria-pressed') !== 'true'));
     const player = $('.player');
     if (player) player.addEventListener('click', () => {
-      if (player.querySelector('iframe')) return;
+      if (player.querySelector('iframe, video')) return;
       setMusic(false);
+      if (player.dataset.video) {
+        const vd = document.createElement('video');
+        vd.src = player.dataset.video; vd.controls = true; vd.autoplay = true; vd.playsInline = true; vd.title = player.dataset.title;
+        player.appendChild(vd); vd.play().catch(() => {}); player.querySelector('.play').remove(); player.style.cursor = 'default';
+        return;
+      }
       const f = document.createElement('iframe');
       f.src = 'https://www.youtube-nocookie.com/embed/' + player.dataset.yt + '?autoplay=1&rel=0&modestbranding=1&playsinline=1';
       f.title = player.dataset.title; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;

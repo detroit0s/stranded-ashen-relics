@@ -159,7 +159,20 @@ figure:hover, figure:focus-visible { transform: translateY(-3px); outline: none;
 .player { position: relative; overflow: hidden; background: #000; aspect-ratio: 16/9; cursor: pointer; }
 .player img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s, filter .3s; }
 .player:hover img { transform: scale(1.025); filter: brightness(1.08); }
-.player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.player iframe, .player video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
+
+.update { background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(70,160,160,.16), transparent 75%); }
+.kicker { font: 400 14px/1 var(--px); letter-spacing: .14em; text-transform: uppercase; color: #8fd8d0; margin: 0 0 12px; }
+.ufeat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 24px; }
+.ufeat figure { margin: 0; cursor: pointer; overflow: hidden; }
+.ufeat img { width: 100%; aspect-ratio: 16/9; object-fit: cover; transition: transform .5s, filter .3s; }
+.ufeat figure:hover img { transform: scale(1.04); filter: brightness(1.1); }
+.ufeat figcaption { padding: 12px 14px 15px; }
+.ufeat b { display: block; color: #8fd8d0; font: 400 17px/1.3 var(--px); letter-spacing: .03em; margin-bottom: 6px; }
+.ufeat span { color: var(--body); font-size: 15px; }
+.ubtns { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+@media (max-width: 860px) { .ufeat { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .ufeat { grid-template-columns: 1fr; } }
 .play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: none; border: 0; cursor: pointer;
         display: flex; flex-direction: column; align-items: center; gap: 22px; color: var(--ink); font: 400 16px/1 var(--px); letter-spacing: .08em; text-shadow: 0 2px 8px #000; }
 .play .gem { position: relative; width: 84px; height: 84px; transform: rotate(45deg); background: linear-gradient(135deg, #ffe7a6, #e2a03f 55%, #a8641f);
@@ -360,12 +373,13 @@ dialog.lb .x { top: 18px; right: 18px; transform: none; } dialog.lb .pv { left: 
       <p class="dl-other">Otras plataformas: <a data-os="windows" href="https://detroit-0s.itch.io/stranded-the-ashen-relics">Windows</a> · <a data-os="mac" href="https://github.com/detroit0s/stranded-ashen-relics/releases/download/v0.28/STRANDED-v0.28-macOS.zip">macOS</a> · <a data-os="android" href="https://github.com/detroit0s/stranded-ashen-relics/releases/download/v0.28/STRANDED-v0.27-android.apk">Android</a> · <a href="https://github.com/detroit0s/stranded-ashen-relics/releases">Todas las versiones en GitHub</a></p>
       <p class="dl-other"><b>Underneath</b> — una expansión que ya viaja dentro del juego: una cueva bajo Haven del doble del tamaño de Karush, con un dron acompañante, poderes de luz y oscuridad y cuatro señores. Sin descarga aparte: se activa para todos cuando se abra.</p>
     </div></div>
-    <button class="press" aria-label="La historia">PULSA START</button>
+    <button class="press" aria-label="El Subsuelo">PULSA START</button>
   </div>
 </div>
 <div class="wrap"><div class="facts"><div class="fact slab"><span class="ico" aria-hidden="true">⚔</span><b>Aventura de acción desde arriba</b><span>al estilo del Zelda clásico</span></div><div class="fact slab"><span class="ico" aria-hidden="true">◆</span><b>8 mazmorras, 8 Guardianes</b><span>cada uno pelea a su manera</span></div><div class="fact slab"><span class="ico" aria-hidden="true">☀</span><b>De 10 a 15 horas</b><span>tres finales, cuatro dificultades</span></div><div class="fact slab"><span class="ico" aria-hidden="true">✦</span><b>Playtest gratis</b><span>Windows · macOS · Android</span></div></div></div>
 <nav class="sword" aria-label="STRANDED: The Ashen Relics"><div class="grip"></div><div class="guard"></div><div class="blade">
 <button class="heart" aria-label="Inicio"><span>Inicio</span></button>
+<button class="heart" aria-label="El Subsuelo"><span>El Subsuelo</span></button>
 <button class="heart" aria-label="La historia"><span>La historia</span></button>
 <button class="heart" aria-label="Un vistazo"><span>Un vistazo</span></button>
 <button class="heart mid" aria-label="Tráiler"><span>Tráiler</span></button>
@@ -373,7 +387,14 @@ dialog.lb .x { top: 18px; right: 18px; transform: none; } dialog.lb .pv { left: 
 <button class="heart" aria-label="Qué trae"><span>Qué trae</span></button>
 <button class="heart" aria-label="Jugar"><span>Jugar</span></button>
 </div></nav>
-<section class="story reveal" id="s1" data-heart><div class="wrap">
+<section class="update reveal" id="s1" data-heart><div class="wrap">
+  <p class="kicker">Nuevo · El Subsuelo</p>
+  <h2>Bajo Karush, un segundo mundo.</h2>
+  <p class="lead">Bajo Haven, una escotilla se abre a una cueva del doble del tamaño de Karush. La Halcyon cayó en ella hace cuarenta años, y parte de su tripulación sigue allí abajo, con sus fuegos encendidos en la oscuridad. Su dron de a bordo espera a que lo despierten. Y en lo más hondo, algo lleva esperando mucho más.</p>
+  <div class="ufeat"><figure class="slab" role="button" data-full="../assets/shot_ember_deep.png" data-cap="Seis regiones bajo tierra" aria-label="Seis regiones bajo tierra"><img src="../assets/thumb_ember_deep.jpg" alt="Seis regiones bajo tierra" loading="lazy" width="960" height="540"><figcaption><b>Seis regiones bajo tierra</b><span>Cada una más honda y más oscura que la anterior, desde el Halcyon&#x27;s Wake hasta el Ember Deep.</span></figcaption></figure><figure class="slab" role="button" data-full="../assets/shot_lord_warden.png" data-cap="Cuatro señores de lo profundo" aria-label="Cuatro señores de lo profundo"><img src="../assets/thumb_lord_warden.jpg" alt="Cuatro señores de lo profundo" loading="lazy" width="960" height="540"><figcaption><b>Cuatro señores de lo profundo</b><span>Cada uno espera en su propia arena, dentro de un anillo de luz que se cierra a tu alrededor.</span></figcaption></figure><figure class="slab" role="button" data-full="../assets/shot_deep_camp.png" data-cap="Los perdidos de la Halcyon" aria-label="Los perdidos de la Halcyon"><img src="../assets/thumb_deep_camp.jpg" alt="Los perdidos de la Halcyon" loading="lazy" width="960" height="540"><figcaption><b>Los perdidos de la Halcyon</b><span>Cinco tripulantes junto a sus fuegos, y el resto donde cayó, cada uno con algo que encontrar.</span></figcaption></figure><figure class="slab" role="button" data-full="../assets/shot_sen.png" data-cap="La Hoja Glitcheada" aria-label="La Hoja Glitcheada"><img src="../assets/thumb_sen.jpg" alt="La Hoja Glitcheada" loading="lazy" width="960" height="540"><figcaption><b>La Hoja Glitcheada</b><span>El espadachín de la Halcyon, cuarenta años de guardia en la oscuridad. Desenvaina, pues.</span></figcaption></figure><figure class="slab" role="button" data-full="../assets/shot_coliseum.png" data-cap="El Coliseo de los Muertos" aria-label="El Coliseo de los Muertos"><img src="../assets/thumb_coliseum.jpg" alt="El Coliseo de los Muertos" loading="lazy" width="960" height="540"><figcaption><b>El Coliseo de los Muertos</b><span>Tres pruebas en lo alto de lo profundo, y una novena hoja para quien sobreviva.</span></figcaption></figure><figure class="slab" role="button" data-full="../assets/shot_king.png" data-cap="El Rey del Inframundo" aria-label="El Rey del Inframundo"><img src="../assets/thumb_king.jpg" alt="El Rey del Inframundo" loading="lazy" width="960" height="540"><figcaption><b>El Rey del Inframundo</b><span>Al fondo de la fisura, en un trono: aquel a quien pertenecía la luz.</span></figcaption></figure></div>
+  <div class="ubtns"><a class="btn primary" href="../es/world/#underneath">Explora el Subsuelo →</a><a class="btn ghost" href="#s3">▶ Mira el nuevo tráiler</a></div>
+</div></section>
+<section class="story reveal" id="story" data-heart><div class="wrap">
   <h2>Un mundo muerto. Siete dioses dormidos. Una sola salida.</h2>
   <p>La nave colonia <b>Perdita</b> cayó de la oscuridad y se rompió sobre <b>Karush</b>, un mundo rojo de ceniza y hueso bajo un sol que nunca se pone. Eres el Wayfarer, el último de la tripulación que sigue respirando.</p><p>El núcleo de la nave está destrozado, y la única energía que queda en Karush late dentro de los <b>Guardianes de las Reliquias</b>: dioses que los Dustborn encerraron en máquinas hace mil años. Despiértalos. Toma sus corazones. Y descubre por qué los Dustborn prefirieron deshacerse antes que enfrentar lo que construyeron.</p>
 </div></section>
@@ -405,11 +426,11 @@ dialog.lb .x { top: 18px; right: 18px; transform: none; } dialog.lb .pv { left: 
 </div></section>
 <section class="trailer reveal" id="s3" data-heart><div class="wrap">
   <h2>Mira el tráiler</h2>
-  <div class="player slab" data-yt="DrMd32nimXE" data-title="Mira el tráiler">
+  <div class="player slab" data-video="../assets/trailer_watch.mp4" data-title="La guardia: el tráiler del Subsuelo">
     <img src="../assets/trailer_poster.jpg" alt="" width="1920" height="1080" loading="lazy">
     <button class="play" aria-label="Ver el tráiler"><span class="gem"></span><span class="lbl">Ver el tráiler</span></button>
   </div>
-  <p class="yt-note">Se reproduce desde YouTube cuando haces clic. O míralo en <a href="https://www.youtube.com/watch?v=DrMd32nimXE">YouTube</a></p>
+  <p class="yt-note">El primer tráiler sigue en <a href="https://www.youtube.com/watch?v=DrMd32nimXE">YouTube</a></p>
 </div></section>
 <section class="reveal" id="s4" data-heart><div class="wrap">
   <h2>Novedades</h2>
@@ -685,8 +706,14 @@ dialog.lb .x { top: 18px; right: 18px; transform: none; } dialog.lb .pv { left: 
     btn.addEventListener('click', () => setMusic(btn.getAttribute('aria-pressed') !== 'true'));
     const player = $('.player');
     if (player) player.addEventListener('click', () => {
-      if (player.querySelector('iframe')) return;
+      if (player.querySelector('iframe, video')) return;
       setMusic(false);
+      if (player.dataset.video) {
+        const vd = document.createElement('video');
+        vd.src = player.dataset.video; vd.controls = true; vd.autoplay = true; vd.playsInline = true; vd.title = player.dataset.title;
+        player.appendChild(vd); vd.play().catch(() => {}); player.querySelector('.play').remove(); player.style.cursor = 'default';
+        return;
+      }
       const f = document.createElement('iframe');
       f.src = 'https://www.youtube-nocookie.com/embed/' + player.dataset.yt + '?autoplay=1&rel=0&modestbranding=1&playsinline=1';
       f.title = player.dataset.title; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
