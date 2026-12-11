@@ -14,14 +14,14 @@ A top-down action-adventure in the spirit of Zelda. The colony-ship *Perdita* ha
 
 For 64-bit Windows 10 or 11.
 
-1. Download `STRANDED-v0.27-Windows.zip` from the [latest release](https://github.com/detroit0s/stranded-ashen-relics/releases/latest), unzip it anywhere and run `STRANDED.exe`.
+1. Download `STRANDED-v0.27.1-Windows.zip` from the [latest release](https://github.com/detroit0s/stranded-ashen-relics/releases/latest), unzip it anywhere and run `STRANDED.exe`.
 2. If Windows says **"Windows protected your PC"**, click **More info ▸ Run anyway**. The game isn't signed, so Windows asks once.
 
 ### macOS
 
 One app for both Apple Silicon and Intel Macs.
 
-1. Download `STRANDED-v0.27-macOS.zip` and double-click it to unzip `STRANDED.app`.
+1. Download `STRANDED-v0.27.1-macOS.zip` and double-click it to unzip `STRANDED.app`.
 2. The first time, **right-click the app ▸ Open**, then click **Open** again. The game isn't notarized by Apple, so macOS asks once.
    If it still refuses, go to **System Settings ▸ Privacy & Security** and click **Open Anyway**.
 

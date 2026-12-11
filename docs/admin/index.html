@@ -92,6 +92,14 @@
       <table id="achList"></table></section>
     <section class="card"><h2>Guardian fights</h2><table id="bosses"></table>
       <p class="note">Losses are falls during the fight. Fight time and health left are averages over wins.</p></section>
+    <section class="card"><h2>The throne</h2>
+      <p class="note">The finale (from v0.27.1): each try at the throne, from the door shutting to a win, a fall (Sen drags you back to the door) or leaving. Only testers who share stats.</p>
+      <table id="throne"></table>
+      <h2 style="margin-top:18px">Where tries end</h2><table id="throneEnds"></table>
+      <h2 style="margin-top:18px">The last blow</h2><table id="throneKills"></table>
+      <p class="note">What landed the blow that ended a try: the lord or the King, and his move. A "shade of" is one of the lords the King calls back in his second phase.</p>
+      <h2 style="margin-top:18px">What takes their health</h2><table id="throneTook"></table>
+      <p class="note">The health taken over every try, by what took it (each try sends its four biggest). Share is of the total.</p></section>
     <section class="card"><h2>Where testers fall</h2><table id="deaths"></table></section>
     <section class="card"><h2>Recent events</h2><table id="events"></table></section>
   </div>
@@ -250,14 +258,18 @@ function render() {
     { k: "hp", label: "Health left", num: 1, fmt: v => v == null ? "–" : Math.round(v) + "%" },
   ], [...g.values()].map(e => ({ ...e, testers: e.who.size, rate: e.wins + e.losses ? e.wins / (e.wins + e.losses) * 100 : null, time: avg(e.t), hp: avg(e.hp) })));
 
+
+  // the throne (FinaleStats.cs): tries, where they end, what ends them, what takes the health
+  renderThrone(R);
+
   // where people fall
   const d = new Map();
-  for (const r of R) if (r.event === "death" || r.event === "boss_loss") { const k = r.scene + (r.room ? " · " + r.room : ""); d.set(k, (d.get(k) || 0) + 1); }
+  for (const r of R) if (r.event === "death" || r.event === "boss_loss" || r.event === "finale_fall") { const k = r.scene + (r.room ? " · " + r.room : ""); d.set(k, (d.get(k) || 0) + 1); }
   table($("deaths"), [{ k: "place", label: "Place" }, { k: "n", label: "Falls", num: 1 }], [...d.entries()].map(([place, n]) => ({ place, n })).sort((a, b) => b.n - a.n).slice(0, 25));
 
   table($("events"), [
     { k: "received_at", label: "When", fmt: v => esc(ago(v)) }, { k: "tester", label: "Tester", fmt: v => who(v) }, { k: "event", label: "Event",
-      cls: r => r.event === "boss_win" || r.event === "achievement" ? "good" : r.event === "boss_loss" || r.event === "death" ? "bad" : "" },
+      cls: r => ["boss_win", "achievement", "finale_win"].includes(r.event) ? "good" : ["boss_loss", "death", "finale_fall"].includes(r.event) ? "bad" : "" },
     { k: "detail", label: "Detail" }, { k: "scene", label: "Scene" }, { k: "room", label: "Room" }, { k: "difficulty", label: "Difficulty" },
     { k: "hp", label: "HP", num: 1, fmt: (v, r) => v == null ? "" : `${v}/${r.max_hp}` }, { k: "version", label: "Version" },
   ], R.slice(0, 150));
@@ -272,6 +284,52 @@ function render() {
     inp.addEventListener("keydown", e => { if (e.key === "Enter") inp.blur(); });
     inp.addEventListener("change", () => saveName(inp));
   });
+}
+
+function stageOf(d) { const m = (d || "").match(/wave (\d)(?: phase (\d))?/); if (!m) return "?"; const w = +m[1]; return w < 4 ? ["", "Wave I: the First Warden", "Wave II: the Colossus and the Summoner", "Wave III: the Lord of Flames"][w] : "The King, phase " + (m[2] || 1) + (m[2] === "4" ? " (risen)" : ""); }
+function tookOf(d) { const m = (d || "").match(/took (.*)$/); if (!m || m[1] === "nothing") return []; return m[1].split(", ").map(x => { const i = x.lastIndexOf(" "); return [x.slice(0, i), +x.slice(i + 1) || 0]; }); }
+function renderThrone(R) {
+  const T = R.filter(r => r.event.startsWith("finale_"));
+  const per = new Map();
+  for (const r of T) {
+    const key = r.difficulty;
+    if (!per.has(key)) per.set(key, { difficulty: key, who: new Set(), winners: new Set(), tries: 0, wins: 0, falls: 0, leaves: 0, fallT: [], winT: [], toWin: [], ate: [], knelt: [] });
+    const e = per.get(key); e.who.add(r.tester);
+    if (r.event === "finale_start") e.tries++;
+    if (r.event === "finale_fall") { e.falls++; const t = num(/; try (\d+) s/, r.detail); if (t != null) e.fallT.push(t); e.ate.push(num(/ate (\d+)/, r.detail) || 0); e.knelt.push(num(/knelt (\d+)/, r.detail) || 0); }
+    if (r.event === "finale_leave") e.leaves++;
+    if (r.event === "finale_win") { e.wins++; e.winners.add(r.tester); const t = num(/^try \d+; (\d+) s/, r.detail), n = num(/^try (\d+)/, r.detail); if (t != null) e.winT.push(t); if (n != null) e.toWin.push(n); }
+  }
+  table($("throne"), [
+    { k: "difficulty", label: "Difficulty" }, { k: "testers", label: "Testers", num: 1 }, { k: "tries", label: "Tries", num: 1 },
+    { k: "wins", label: "Wins", num: 1, cls: () => "good" }, { k: "falls", label: "Falls", num: 1, cls: () => "bad" }, { k: "leaves", label: "Left", num: 1 },
+    { k: "beat", label: "Beat him", num: 1, fmt: (v, r) => `${v} of ${r.testers}` },
+    { k: "toWin", label: "Tries to win", num: 1, fmt: v => v == null ? "–" : v.toFixed(1) },
+    { k: "winT", label: "Winning try", num: 1, fmt: v => v == null ? "–" : hm(v) },
+    { k: "fallT", label: "Try before a fall", num: 1, fmt: v => v == null ? "–" : hm(v) },
+    { k: "ate", label: "Food a fall", num: 1, fmt: v => v == null ? "–" : v.toFixed(1) },
+    { k: "knelt", label: "Kneels a fall", num: 1, fmt: v => v == null ? "–" : v.toFixed(1) },
+  ], [...per.values()].map(e => ({ ...e, testers: e.who.size, beat: e.winners.size, toWin: avg(e.toWin), winT: avg(e.winT), fallT: avg(e.fallT), ate: avg(e.ate), knelt: avg(e.knelt) })));
+
+  const ends = new Map();
+  for (const r of T) if (r.event === "finale_fall" || r.event === "finale_leave") {
+    const k = stageOf(r.detail); if (!ends.has(k)) ends.set(k, { stage: k, order: (num(/wave (\d)/, r.detail) || 9) * 10 + (num(/phase (\d)/, r.detail) || 0), falls: 0, leaves: 0 });
+    ends.get(k)[r.event === "finale_fall" ? "falls" : "leaves"]++;
+  }
+  table($("throneEnds"), [{ k: "stage", label: "Where" }, { k: "falls", label: "Falls", num: 1, cls: () => "bad" }, { k: "leaves", label: "Left", num: 1 }],
+    [...ends.values()].sort((a, b) => a.order - b.order));
+
+  const kills = new Map();
+  for (const r of T) if (r.event === "finale_fall") { const k = (r.detail.match(/killed by ([^;]+);/) || [])[1] || "?"; kills.set(k, (kills.get(k) || 0) + 1); }
+  const nk = [...kills.values()].reduce((a, b) => a + b, 0);
+  table($("throneKills"), [{ k: "what", label: "What" }, { k: "n", label: "Falls", num: 1 }, { k: "share", label: "Share", num: 1, fmt: v => Math.round(v) + "%" }],
+    [...kills.entries()].map(([what, n]) => ({ what, n, share: n / nk * 100 })).sort((a, b) => b.n - a.n).slice(0, 15));
+
+  const took = new Map();
+  for (const r of T) if (r.event === "finale_fall" || r.event === "finale_win" || r.event === "finale_leave") for (const [what, n] of tookOf(r.detail)) took.set(what, (took.get(what) || 0) + n);
+  const nt = [...took.values()].reduce((a, b) => a + b, 0);
+  table($("throneTook"), [{ k: "what", label: "What" }, { k: "n", label: "Health taken", num: 1, fmt: v => Math.round(v) }, { k: "share", label: "Share", num: 1, fmt: v => Math.round(v) + "%" }],
+    [...took.entries()].map(([what, n]) => ({ what, n, share: n / nt * 100 })).sort((a, b) => b.n - a.n).slice(0, 15));
 }
 
 async function saveName(inp) {
@@ -379,7 +437,7 @@ function renderVersions() {
     const sess = new Map(); rs.forEach(r => sess.set(r.tester + r.session, Math.max(sess.get(r.tester + r.session) || 0, r.play_seconds || 0)));
     const played = [...sess.values()].reduce((a, b) => a + b, 0);
     const wins = rs.filter(r => r.event === "boss_win").length, losses = rs.filter(r => r.event === "boss_loss").length;
-    const falls = rs.filter(r => r.event === "death" || r.event === "boss_loss").length;
+    const falls = rs.filter(r => r.event === "death" || r.event === "boss_loss" || r.event === "finale_fall").length;
     return { version: v, testers: new Set(rs.map(r => r.tester)).size, sessions: sess.size, played, wins, losses,
              rate: wins + losses ? wins / (wins + losses) * 100 : null, falls, perHour: played > 600 ? falls / (played / 3600) : null, first: rs[rs.length - 1].received_at };
   }).sort((a, b) => { const x = vnum(a.version), y = vnum(b.version); for (let i = 0; i < 4; i++) if ((x[i] || 0) !== (y[i] || 0)) return (y[i] || 0) - (x[i] || 0); return 0; });
