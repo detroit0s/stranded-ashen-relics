@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="es" class="js-off">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El Subsuelo · STRANDED: The Ashen Relics</title>
+<meta name="description" content="El Subsuelo: una cueva bajo Karush del doble de su tamaño, seis regiones, cuatro señores de lo profundo, la tripulación perdida de la Halcyon, la Hoja Glitcheada y el Rey del Inframundo. Ya en el playtest gratis de STRANDED.">
+<link rel="icon" href="../../assets/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/icon_180.png">
+<link rel="canonical" href="https://stranded.detroithomelab.me/es/underneath/">
+<link rel="alternate" hreflang="en" href="https://stranded.detroithomelab.me/underneath/">
+<link rel="alternate" hreflang="es" href="https://stranded.detroithomelab.me/es/underneath/">
+<link rel="preload" href="../../assets/pixel.woff" as="font" type="font/woff" crossorigin>
+<meta property="og:title" content="El Subsuelo · STRANDED: The Ashen Relics">
+<meta property="og:description" content="El Subsuelo: una cueva bajo Karush del doble de su tamaño, seis regiones, cuatro señores de lo profundo, la tripulación perdida de la Halcyon, la Hoja Glitcheada y el Rey del Inframundo. Ya en el playtest gratis de STRANDED.">
+<meta property="og:image" content="https://stranded.detroithomelab.me/assets/share.png">
+<meta property="og:url" content="https://stranded.detroithomelab.me/es/underneath/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0807">
+<style>
+@font-face { font-family: "Stranded Pixel"; src: url(../../assets/pixel.woff) format("woff"); font-display: swap; }
+:root { --bg: #0b0807; --stone: #1a1310; --stone2: #231915; --line: #3b2a21; --line2: #5a3f2e;
+        --ink: #f1e6d4; --body: #e2d4c0; --muted: #a8957f; --gold: #f2c45f; --ember: #ff8a3d;
+        --sun: 255,214,120; --sun-x: 78%; --sun-y: 8%; --dusk: 0; --btn: #e8a43c; --btn-ink: #1a0f08;
+        --px: "Stranded Pixel", ui-monospace, Menlo, monospace; }
+* { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; }
+body { margin: 0; color: var(--ink); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; overflow-x: hidden; background-color: var(--bg);
+       background-image: linear-gradient(rgba(11,8,7,.9), rgba(11,8,7,.9)),
+         linear-gradient(90deg, rgba(0,0,0,.5) 2px, transparent 2px), linear-gradient(rgba(0,0,0,.5) 2px, transparent 2px),
+         radial-gradient(circle at 35% 30%, #2c1f18, #17100d 70%);
+       background-size: auto, 48px 48px, 48px 48px, 48px 48px; }
+img { image-rendering: pixelated; max-width: 100%; height: auto; display: block; }
+a { color: var(--gold); text-underline-offset: 3px; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+.skip { position: absolute; left: -999px; top: 8px; z-index: 100; background: var(--gold); color: #000; padding: 8px 12px; border-radius: 6px; }
+.skip:focus { left: 8px; }
+h1, h2, h3, .px { font-family: var(--px); font-weight: 400; letter-spacing: .06em; }
+h1 { font-size: 40px; color: var(--gold); margin: 0 0 14px; line-height: 1.3; text-shadow: 0 4px 0 #2a1406, 0 0 30px rgba(255,138,61,.25); }
+h2 { color: var(--gold); font-size: 30px; line-height: 1.3; margin: 0 0 22px; text-shadow: 0 3px 0 #2a1406; }
+h2::before { content: "◆"; font-family: system-ui; color: var(--ember); font-size: .5em; vertical-align: .35em; margin-right: .6em; }
+h3 { font-size: 20px; color: var(--ink); margin: 0 0 8px; line-height: 1.3; }
+@media (max-width: 760px) { h1 { font-size: 30px; } h2 { font-size: 20px; } }
+
+/* stone slabs: chamfered corners, a lit top edge */
+.slab { position: relative; background: linear-gradient(180deg, var(--stone2), var(--stone)); border: 2px solid #0a0605;
+        box-shadow: inset 0 2px 0 rgba(255,220,170,.07), inset 0 -2px 0 rgba(0,0,0,.4), 0 0 0 1px var(--line), 0 12px 30px rgba(0,0,0,.35);
+        clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px); }
+
+/* the bar along the top of every page */
+header.top { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 18px; padding: 10px 18px;
+             background: rgba(11,8,7,.9); border-bottom: 1px solid var(--line); backdrop-filter: blur(6px); }
+body.home header.top { position: fixed; left: 0; right: 0; background: transparent; border-color: transparent; backdrop-filter: none; transition: background .3s, border-color .3s; }
+body.home header.top.solid { background: rgba(11,8,7,.9); border-color: var(--line); backdrop-filter: blur(6px); }
+.brand { font: 400 24px/1 var(--px); letter-spacing: .12em; color: var(--gold); text-decoration: none; white-space: nowrap;
+         text-shadow: 0 3px 0 #2a1406, 0 0 14px rgba(255,138,61,.35); }
+.brand:hover { color: #ffd98a; }
+body.home header.top:not(.solid) .brand { visibility: hidden; }
+.links { display: flex; gap: 2px; align-items: center; margin-left: auto; }
+.links a { color: var(--body); text-decoration: none; font-size: 15px; padding: 6px 10px; }
+.links a:hover { color: var(--gold); }
+.links a[aria-current="page"] { color: var(--gold); box-shadow: inset 0 -2px 0 var(--ember); }
+.links .lang { border: 1px solid var(--line2); border-radius: 999px; margin-left: 6px; }
+body.home header.top:not(.solid) .links a { text-shadow: 0 1px 4px #000; }
+.burger { display: none; margin-left: auto; background: rgba(0,0,0,.5); border: 1px solid var(--line2); color: var(--ink); border-radius: 8px; padding: 6px 12px; font: inherit; cursor: pointer; }
+@media (max-width: 900px) {
+  .burger { display: block; }
+  .links { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; align-items: stretch; gap: 0;
+           background: rgba(11,8,7,.97); border-bottom: 1px solid var(--line); padding: 8px 12px 14px; }
+  .links.open { display: flex; }
+  .links a { padding: 10px 8px; font-size: 17px; }
+  .links .lang { align-self: flex-start; margin: 6px 0 0; }
+  header.top .btn.sm { display: none; }
+}
+
+/* buttons */
+.btn { display: inline-flex; align-items: center; gap: 12px; padding: 13px 22px; border-radius: 3px; text-decoration: none; cursor: pointer;
+       transition: transform .12s, box-shadow .12s, background .12s; border: 0; font: inherit; font-weight: 700; text-align: left; }
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: translateY(2px); }
+.btn.primary { background: var(--btn); color: var(--btn-ink); box-shadow: 0 4px 0 #8a5a1c, 0 0 0 2px #1a0f08, 0 10px 30px rgba(255,138,61,.25); }
+.btn.primary:hover { background: #f4b552; box-shadow: 0 6px 0 #8a5a1c, 0 0 0 2px #1a0f08, 0 14px 36px rgba(255,138,61,.45); }
+.btn.ghost { background: rgba(0,0,0,.45); color: var(--ink); box-shadow: 0 0 0 1px var(--line2); }
+.btn.ghost:hover { box-shadow: 0 0 0 1px var(--gold); }
+.btn.sm { padding: 7px 14px; font-size: 14px; }
+.btn.primary.sm { box-shadow: 0 3px 0 #8a5a1c, 0 0 0 2px #1a0f08; }
+.btn.big { padding: 15px 30px 15px 22px; }
+.btn.big b { display: block; font-family: var(--px); font-weight: 400; font-size: 20px; letter-spacing: .05em; line-height: 1.3; }
+.btn.big small { display: block; font-size: 13px; font-weight: 600; opacity: .75; }
+.os-ico { width: 30px; height: 30px; flex: none; }
+.dl { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.dl-note, .dl-other { color: var(--muted); font-size: 14px; margin: 0; }
+.dl-other a { color: var(--body); }
+.hero .dl-other { color: #d8c8b2; text-shadow: 0 1px 4px #000; } .hero .dl-other a { color: #fff1dc; }
+
+/* the hero: gameplay running behind the logo */
+.hero { position: relative; min-height: 100vh; min-height: 100svh; display: flex; align-items: center; text-align: center; overflow: hidden; }
+.hero .bgv, .hero .poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+.hero .bgv { opacity: 0; transition: opacity 1.4s; } .hero .bgv.on { opacity: 1; }
+.hero::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+               background: radial-gradient(ellipse at 50% 42%, rgba(11,8,7,.45), rgba(11,8,7,.8) 75%), linear-gradient(transparent 72%, var(--bg)),
+                           repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 2px, transparent 2px 4px); }
+#embers { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+.hero .wrap { position: relative; z-index: 2; width: 100%; padding-top: 84px; padding-bottom: 90px; }
+.logo-wrap { position: relative; width: min(680px, 92%, 88vh); margin: 0 auto 6px; animation: strike .5s cubic-bezier(.2,1.6,.4,1) .35s both; }
+.logo-wrap img { width: 100%; filter: drop-shadow(0 6px 18px rgba(0,0,0,.7)); }
+@keyframes strike { from { transform: scale(1.35); opacity: 0; } 30% { opacity: 1; } to { transform: scale(1); opacity: 1; } }
+.shine { position: absolute; inset: 0; pointer-events: none;
+         -webkit-mask: url(../../assets/logo_shine.png) 0 0/100% 100% no-repeat; mask: url(../../assets/logo_shine.png) 0 0/100% 100% no-repeat;
+         background: linear-gradient(105deg, transparent 40%, rgba(255,250,225,.85) 47%, rgba(255,250,225,.15) 53%, transparent 60%) no-repeat;
+         background-size: 260% 100%; background-position: 160% 0; animation: shine 7s ease-in-out 1.2s infinite; }
+@keyframes shine { 0% { background-position: 160% 0; } 18%, 100% { background-position: -60% 0; } }
+.flash { position: fixed; inset: 0; z-index: 50; pointer-events: none; opacity: 0;
+         background: radial-gradient(circle at 50% 35%, rgba(255,240,200,.9), rgba(255,160,80,.35) 35%, transparent 70%); animation: flash .7s ease-out .55s; }
+@keyframes flash { 0% { opacity: 0; } 8% { opacity: 1; } 100% { opacity: 0; } }
+.rise { animation: rise .8s ease-out both; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.tagline { font-size: clamp(18px, 2.4vw, 23px); max-width: 680px; margin: 4px auto 28px; text-shadow: 0 2px 8px #000; color: #fff4e2; animation-delay: .9s; }
+.press { display: block; position: relative; margin: 34px auto 0; width: max-content; background: none; border: 0;
+         color: var(--gold); font: 400 18px/1 var(--px); letter-spacing: .2em; cursor: pointer; padding: 10px;
+         animation: blink 1.1s steps(2, jump-none) infinite, rise .8s ease-out 1.6s both; text-shadow: 0 0 12px rgba(255,138,61,.6); }
+.press::after { content: "▼"; display: block; font: 11px system-ui; margin-top: 6px; }
+@keyframes blink { 50% { opacity: .35; } }
+
+/* what it is, at a glance */
+.facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: -60px; position: relative; z-index: 3; }
+.fact { padding: 16px 16px 14px; }
+.fact .ico { font-size: 22px; color: var(--ember); line-height: 1; }
+.fact b { display: block; color: var(--ink); margin: 8px 0 2px; font-size: 16px; }
+.fact span { color: var(--muted); font-size: 14px; }
+@media (max-width: 860px) { .facts { grid-template-columns: 1fr 1fr; margin-top: -40px; } }
+
+section { padding: 76px 0; scroll-margin-top: 70px; }
+section + section { border-top: 1px solid rgba(59,42,33,.6); }
+.lead { max-width: 760px; color: var(--body); font-size: 18px; }
+.tip { color: var(--muted); font-size: 14px; margin: -12px 0 16px; }
+.story p { max-width: 780px; color: var(--body); font-size: 19px; }
+
+/* pictures */
+.gallery { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.gallery figure:first-child { grid-column: span 2; grid-row: span 2; }
+figure { margin: 0; cursor: zoom-in; transition: transform .18s, box-shadow .18s; padding: 3px; }
+figure:hover, figure:focus-visible { transform: translateY(-3px); outline: none; box-shadow: inset 0 2px 0 rgba(255,220,170,.07), 0 0 0 1px var(--gold), 0 0 24px rgba(255,138,61,.25); }
+.media { position: relative; overflow: hidden; background: #000; aspect-ratio: 16/9; }
+.gallery figure:first-child .media { height: 100%; aspect-ratio: auto; }
+.media img, .media video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.media video { position: absolute; inset: 0; opacity: 0; transition: opacity .25s; }
+.media.playing video { opacity: 1; }
+.gallery figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 12px 9px; font-size: 14px; color: #f3e7d4; line-height: 1.35;
+                      background: linear-gradient(transparent, rgba(8,5,4,.9)); text-shadow: 0 1px 3px #000; pointer-events: none; }
+.gallery figure:first-child figcaption { font-size: 17px; padding: 44px 16px 12px; }
+.has-clip .media::before { content: "▶"; position: absolute; z-index: 2; top: 8px; right: 8px; font-size: 11px; color: #1a0f08; background: var(--gold);
+                           padding: 3px 7px 3px 8px; box-shadow: 0 2px 0 #8a5a1c; transition: opacity .2s; }
+.has-clip .media.playing::before { opacity: 0; }
+@media (max-width: 1000px) and (min-width: 761px) { .gallery { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 760px) { .gallery { grid-template-columns: 1fr 1fr; } .gallery figure:first-child { grid-column: span 2; grid-row: auto; }
+                            .gallery figure:first-child .media { aspect-ratio: 16/9; height: auto; } }
+
+.player { position: relative; overflow: hidden; background: #000; aspect-ratio: 16/9; cursor: pointer; }
+.player img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s, filter .3s; }
+.player:hover img { transform: scale(1.025); filter: brightness(1.08); }
+.player iframe, .player video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
+
+.update { background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(70,160,160,.16), transparent 75%); }
+.kicker { font: 400 14px/1 var(--px); letter-spacing: .14em; text-transform: uppercase; color: #8fd8d0; margin: 0 0 12px; }
+.ufeat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 24px; }
+.ufeat figure { margin: 0; cursor: pointer; overflow: hidden; }
+.ufeat img { width: 100%; aspect-ratio: 16/9; object-fit: cover; transition: transform .5s, filter .3s; }
+.ufeat figure:hover img { transform: scale(1.04); filter: brightness(1.1); }
+.ufeat figcaption { padding: 12px 14px 15px; }
+.ufeat b { display: block; color: #8fd8d0; font: 400 17px/1.3 var(--px); letter-spacing: .03em; margin-bottom: 6px; }
+.ufeat span { color: var(--body); font-size: 15px; }
+.ubtns { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+@media (max-width: 860px) { .ufeat { grid-template-columns: 1fr 1fr; } }
+.ubtns.center { justify-content: center; }
+.dhero { position: relative; min-height: 82vh; min-height: 82svh; display: flex; align-items: center; text-align: center; overflow: hidden; background: #050a0c; }
+.dhero .poster, .dhero .bgv { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+.dhero::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+                background: radial-gradient(ellipse 70% 60% at 50% 45%, rgba(5,10,12,.45), rgba(5,10,12,.85) 75%), linear-gradient(transparent 60%, var(--bg)); }
+.dhero .wrap { position: relative; z-index: 2; width: 100%; padding: 80px 16px; }
+.dtitle { font: 400 clamp(44px, 9vw, 104px)/1 var(--px); letter-spacing: .06em; text-transform: uppercase; color: #cff4ee; margin: 0 0 18px;
+          text-shadow: 0 0 24px rgba(110,220,210,.55), 0 4px 0 #0b2a2c, 0 6px 18px #000; }
+.dhero .kicker { text-shadow: 0 1px 4px #000; }
+.dhero .tagline { max-width: 680px; margin: 0 auto 28px; color: #e2efec; font-size: 20px; text-shadow: 0 1px 6px #000; }
+.page-underneath h2, .page-underneath .gtext h3, .page-underneath .card b:first-child { color: #8fd8d0; }
+.page-underneath .region h3 { color: #8fd8d0; }
+.page-underneath .stat .n { color: #cff4ee; }
+.stats.dstats { grid-template-columns: repeat(6, 1fr); margin-top: 28px; }
+@media (max-width: 860px) { .stats.dstats { grid-template-columns: repeat(3, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .dhero .bgv { display: none; } }
+@media (max-width: 520px) { .ufeat { grid-template-columns: 1fr; } }
+.play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: none; border: 0; cursor: pointer;
+        display: flex; flex-direction: column; align-items: center; gap: 22px; color: var(--ink); font: 400 16px/1 var(--px); letter-spacing: .08em; text-shadow: 0 2px 8px #000; }
+.play .gem { position: relative; width: 84px; height: 84px; transform: rotate(45deg); background: linear-gradient(135deg, #ffe7a6, #e2a03f 55%, #a8641f);
+             border: 4px solid #1a0f08; box-shadow: 0 0 0 3px rgba(242,196,95,.35), 0 0 40px 8px rgba(255,138,61,.45); transition: transform .2s; animation: pulse 2.4s ease-in-out infinite; }
+.play .gem::after { content: ""; position: absolute; left: 50%; top: 50%; transform: translate(-38%, -50%) rotate(-45deg);
+                    border-left: 26px solid #1a0f08; border-top: 16px solid transparent; border-bottom: 16px solid transparent; }
+.player:hover .gem { transform: rotate(45deg) scale(1.1); }
+@keyframes pulse { 50% { box-shadow: 0 0 0 6px rgba(242,196,95,.2), 0 0 56px 12px rgba(255,138,61,.55); } }
+.yt-note { color: var(--muted); font-size: 13px; margin: 10px 2px 0; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.card { padding: 18px 20px; color: var(--body); font-size: 16px; }
+.card b:first-child { display: block; color: var(--gold); font-family: var(--px); font-weight: 400; font-size: 18px; letter-spacing: .04em; margin-bottom: 8px; line-height: 1.3; }
+.more-link { display: inline-block; margin-top: 20px; }
+.quotes { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.quote { padding: 20px 22px; margin: 0; } .quote p { margin: 0 0 10px; font-size: 18px; color: var(--ink); } .quote cite { color: var(--muted); font-style: normal; font-size: 14px; }
+.stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.stat { padding: 16px 10px; text-align: center; }
+.stat .n { display: block; font: 400 40px/1.2 var(--px); color: var(--gold); text-shadow: 0 0 18px rgba(255,138,61,.35); }
+.stat .l { font-size: 14px; color: var(--muted); }
+@media (max-width: 760px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+.more { color: var(--muted); margin-top: 16px; font-size: 15px; }
+.cta { display: flex; gap: 24px; align-items: center; justify-content: space-between; padding: 24px 28px; flex-wrap: wrap; margin-top: 30px; }
+.cta p { margin: 0; color: var(--body); max-width: 640px; }
+ul, ol { padding-left: 1.3em; margin: 0; }
+li { margin: .5em 0; color: var(--body); }
+li::marker { color: var(--ember); }
+.note { color: var(--muted); margin-top: 18px; }
+.play-dl { margin: 6px 0 28px; align-items: flex-start; }
+.privacy { display: grid; gap: 18px; max-width: 860px; } .privacy p + p { margin-top: 10px; }
+footer { padding: 40px 0 100px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; text-align: center; }
+footer nav a { margin: 0 8px; color: var(--body); display: inline-block; }
+
+/* the Sun Clock and the Sword (home page) */
+.sky { position: fixed; inset: 0; z-index: -1; pointer-events: none;
+       background: radial-gradient(circle at var(--sun-x) var(--sun-y), rgba(var(--sun), .16), rgba(var(--sun), .05) 22%, transparent 48%),
+                   linear-gradient(rgba(40,18,40, calc(var(--dusk) * .45)), rgba(10,6,14, calc(var(--dusk) * .6))); }
+body.home { background-attachment: fixed; }
+.sword { position: fixed; right: 22px; top: 50%; transform: translateY(-50%); z-index: 20; display: none; flex-direction: column; align-items: center; }
+.sword::before { content: ""; width: 10px; height: 10px; background: #9a7ae8; transform: rotate(45deg); border: 2px solid #1a0f08; margin-bottom: 4px; }
+.sword .grip { width: 6px; height: 18px; background: repeating-linear-gradient(#8c5636 0 3px, #5c3624 3px 6px); border: 1px solid #1a0f08; }
+.sword .blade { width: 10px; background: linear-gradient(90deg, #dfe6ee, #9aa4b2 55%, #5a6272); border: 1px solid #1a0f08; border-top: 0;
+                display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 10px 0 18px; position: relative; }
+.sword .blade::after { content: ""; position: absolute; bottom: -9px; left: -1px; border: 5px solid transparent; border-top: 8px solid #9aa4b2; }
+.sword .guard { width: 40px; height: 7px; background: #d6a04a; border: 1px solid #1a0f08; border-radius: 2px; }
+.heart { position: relative; width: 14px; height: 14px; transform: rotate(45deg); background: #3a1a1c; border: 2px solid #1a0f08; cursor: pointer; transition: background .3s, box-shadow .3s; padding: 0; }
+.heart.lit { background: #d22c3a; box-shadow: 0 0 10px 2px rgba(255,80,80,.55); }
+.heart.mid.lit { background: #ff8040; box-shadow: 0 0 12px 3px rgba(255,138,61,.7); }
+.heart.here { outline: 2px solid var(--gold); outline-offset: 2px; }
+.heart span { position: absolute; right: 26px; top: 50%; transform: rotate(-45deg) translateY(-50%); transform-origin: right center; white-space: nowrap;
+              font-size: 13px; color: var(--ink); background: rgba(0,0,0,.75); border: 1px solid var(--line); padding: 2px 8px; border-radius: 6px; opacity: 0; pointer-events: none; transition: opacity .15s; }
+.heart:hover span, .heart:focus-visible span { opacity: 1; }
+@media (min-width: 1240px) { .sword { display: flex; } }
+.dock { position: fixed; left: 14px; bottom: 14px; z-index: 30; display: flex; gap: 8px; align-items: center; }
+.pill { font-size: 13px; color: var(--ink); background: rgba(10,6,5,.82); border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px; display: inline-flex; gap: 8px; align-items: center; }
+.pill i { width: 10px; height: 10px; border-radius: 50%; background: rgb(var(--sun)); box-shadow: 0 0 8px rgb(var(--sun)); }
+button.pill { cursor: pointer; font: inherit; font-size: 13px; }
+button.pill[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
+@media (max-width: 760px) { #hour { display: none; } button.pill { font-size: 0; } button.pill span { font-size: 15px; } }
+
+/* sub-pages */
+.page-head { padding: 64px 16px 10px; }
+.page-head .lead { margin: 0; }
+.mapfig { padding: 6px; } .mapfig img { width: 100%; }
+.subh { font-size: 20px; color: var(--ink); margin: 34px 0 12px; }
+.under .region h3 { color: #8fd8d0; }
+.regions { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.region { padding: 16px 18px; } .region h3 { font-size: 16px; color: var(--gold); } .region p { margin: 0; color: var(--body); font-size: 15px; }
+.guardians { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
+.guardian { padding: 6px 6px 16px; cursor: zoom-in; }
+
+.guardian .gtext { padding: 12px 12px 0; }
+.guardian .num { font: 400 15px var(--px); color: var(--ember); letter-spacing: .1em; }
+.guardian h3 { font-size: 22px; margin: 4px 0 2px; color: var(--ink); }
+.guardian .where { color: var(--muted); font-size: 14px; margin: 0 0 8px; }
+.guardian p { color: var(--body); font-size: 15px; margin: 0; }
+.guardian.spoiler { cursor: default; }
+.guardian.spoiler .media, .guardian.spoiler h3, .guardian.spoiler p { filter: blur(12px); user-select: none; }
+.guardian.spoiler .media::before { display: none; }
+.reveal-btn { display: none; margin: 12px 12px 0; } .guardian.spoiler .reveal-btn { display: inline-flex; }
+.tracks { list-style: none; padding: 0; margin: 0; }
+.track { display: flex; align-items: center; gap: 14px; padding: 12px 16px; margin: 0 0 8px; cursor: pointer; }
+.track:hover { box-shadow: inset 0 2px 0 rgba(255,220,170,.07), 0 0 0 1px var(--gold); }
+.track .tb { width: 42px; height: 42px; flex: none; border: 0; cursor: pointer; background: var(--btn); color: #1a0f08; font-size: 15px; box-shadow: 0 3px 0 #8a5a1c, 0 0 0 2px #1a0f08; }
+.track.on .tb { background: var(--ember); }
+.track .tt { flex: 1; min-width: 0; } .track .tt b { display: block; color: var(--ink); font-family: var(--px); font-weight: 400; font-size: 18px; letter-spacing: .04em; }
+.track .tt span { color: var(--muted); font-size: 14px; }
+.track .len { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 14px; white-space: nowrap; }
+.track .bar { height: 3px; background: rgba(0,0,0,.4); margin-top: 8px; } .track .bar i { display: block; height: 100%; width: 0; background: var(--ember); }
+.big-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+@media (max-width: 760px) { .big-stats { grid-template-columns: 1fr 1fr; } }
+table.data { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+table.data th, table.data td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.data th { color: var(--muted); font-weight: 600; font-size: 13px; }
+table.data .n { text-align: right; }
+.scroll { overflow-x: auto; padding: 10px 14px; }
+.steps { list-style: none; padding: 0; counter-reset: s; max-width: 780px; }
+.steps li { counter-increment: s; position: relative; padding-left: 54px; margin: 0 0 18px; min-height: 36px; }
+.steps li::before { content: counter(s); position: absolute; left: 0; top: -2px; width: 36px; height: 36px; display: grid; place-items: center;
+                    font: 400 20px var(--px); color: #1a0f08; background: var(--gold); box-shadow: 0 3px 0 #8a5a1c, 0 0 0 2px #1a0f08; }
+.release { padding: 24px 28px; margin: 0 0 18px; }
+.release h2 { font-size: 22px; margin-bottom: 6px; }
+.release h2::before { display: none; }
+.release .date { color: var(--muted); font-size: 14px; margin: 0 0 12px; }
+.release h4 { color: var(--gold); margin: 18px 0 6px; font-size: 16px; }
+.release p, .release li { color: var(--body); font-size: 16px; }
+.release code { background: rgba(0,0,0,.35); padding: 1px 5px; border-radius: 4px; font-size: .9em; }
+.fact-table { width: 100%; border-collapse: collapse; } .fact-table th { text-align: left; color: var(--muted); font-weight: 600; padding: 8px 16px 8px 0; vertical-align: top; width: 130px; }
+.fact-table td { padding: 8px 0; color: var(--body); } .fact-table tr + tr > * { border-top: 1px solid var(--line); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; } @media (max-width: 860px) { .two { grid-template-columns: 1fr; } }
+.pad { padding: 22px 24px; } .pad p { color: var(--body); }
+.dl-list a { display: inline-block; margin: 0 16px 10px 0; }
+.thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.thumbs img { width: 100%; aspect-ratio: 16/9; object-fit: cover; border: 1px solid var(--line); }
+
+/* the interactive map */
+.mapbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.flts { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.flt { font-size: 14px; color: var(--body); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.flt input { accent-color: var(--ember); }
+.flt i { width: 12px; height: 12px; display: inline-block; transform: rotate(45deg); border: 2px solid #1a0f08; }
+.flt-dungeon i { background: var(--blood, #d22c3a); } .flt-echo i { background: #9a7ae8; border-radius: 50%; transform: none; }
+.flt-waystone i { background: var(--mana, #6ec6d8); } .flt-camp i { background: var(--ember); border-radius: 50%; transform: none; } .flt-sword i { background: #dfe6ee; }
+.zoom { display: flex; gap: 6px; } .zoom button { width: 36px; height: 36px; font: 400 18px var(--px); color: var(--ink); background: rgba(0,0,0,.5); border: 1px solid var(--line2); cursor: pointer; }
+.zoom button:hover { border-color: var(--gold); color: var(--gold); }
+.mapview { position: relative; overflow: hidden; padding: 0; cursor: grab; touch-action: none; aspect-ratio: 4/3; max-height: 78vh; width: 100%; background: #0d0907; }
+.mapview.drag { cursor: grabbing; }
+.mapinner { position: absolute; left: 0; top: 0; width: 100%; transform-origin: 0 0; will-change: transform; }
+.mapinner img { width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
+.mapinner svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rg { fill: rgba(255,214,120,0); transition: fill .15s; pointer-events: all; }
+.rg.on { fill: rgba(255,214,120,.16); }
+.borders { fill: none; stroke: rgba(242,196,95,.45); stroke-width: 2; stroke-dasharray: 6 5; vector-effect: non-scaling-stroke; pointer-events: none; }
+.rlabel { position: absolute; transform: scale(var(--inv, 1)) translate(-50%, -50%); transform-origin: 0 0; font: 400 14px var(--px); letter-spacing: .12em; color: #fff3dc;
+          text-shadow: 0 2px 0 #000, 0 0 8px #000, 0 0 3px #000; pointer-events: none; white-space: nowrap; opacity: .85; }
+.mk { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; padding: 0; border: 2px solid #1a0f08; cursor: pointer;
+      transform: scale(var(--inv, 1)); display: grid; place-items: center; box-shadow: 0 0 0 2px rgba(0,0,0,.35), 0 0 12px rgba(0,0,0,.6); transition: box-shadow .15s; }
+.mk span { font: 400 11px var(--px); color: #fff; text-shadow: 0 1px 0 #000; }
+.mk:hover, .mk:focus-visible, .mk.sel { box-shadow: 0 0 0 3px var(--gold), 0 0 18px rgba(255,138,61,.8); outline: none; z-index: 3; }
+.mk-dungeon { background: #d22c3a; width: 26px; height: 26px; margin: -13px 0 0 -13px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); border: 0; }
+.mk-dungeon span { font-size: 10px; }
+.mk-echo { background: #9a7ae8; border-radius: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; }
+.mk-waystone { background: #6ec6d8; width: 16px; height: 16px; margin: -8px 0 0 -8px; transform: rotate(45deg) scale(var(--inv, 1)); }
+.mk-camp { background: var(--ember); border-radius: 50%; }
+.mk-sword { background: #dfe6ee; width: 14px; height: 30px; margin: -15px 0 0 -7px; clip-path: polygon(50% 0, 100% 15%, 100% 100%, 0 100%, 0 15%); border: 0; }
+.mk.off, .rlabel.off { display: none; }
+.maptip { position: absolute; z-index: 4; pointer-events: none; background: rgba(10,6,5,.92); border: 1px solid var(--line2); padding: 6px 10px; font-size: 14px; color: var(--ink); max-width: 280px; }
+.maptip b { display: block; font: 400 15px var(--px); color: var(--gold); letter-spacing: .06em; }
+.mapcard { position: absolute; z-index: 5; right: 12px; top: 12px; width: min(320px, calc(100% - 24px)); padding: 16px 18px; cursor: default; }
+.mapcard .k { font: 400 13px var(--px); color: var(--ember); letter-spacing: .1em; text-transform: uppercase; }
+.mapcard h3 { margin: 4px 0 6px; font-size: 20px; } .mapcard p { margin: 0; color: var(--body); font-size: 15px; }
+.mapcard .lnk { margin-top: 10px; } .mapcard .x { position: absolute; top: 8px; right: 8px; background: none; border: 0; color: var(--muted); font-size: 16px; cursor: pointer; }
+
+/* the lightbox */
+dialog.lb { border: 0; padding: 0; background: transparent; max-width: 96vw; max-height: 96vh; color: var(--ink); }
+dialog.lb::backdrop { background: rgba(5,3,2,.9); }
+dialog.lb img { max-width: 96vw; max-height: 86vh; border: 1px solid var(--line); }
+dialog.lb p { text-align: center; margin: 10px 0 0; color: var(--muted); }
+dialog.lb button { position: fixed; top: 50%; transform: translateY(-50%); background: rgba(0,0,0,.6); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; width: 46px; height: 46px; font-size: 22px; cursor: pointer; }
+dialog.lb .x { top: 18px; right: 18px; transform: none; } dialog.lb .pv { left: 14px; } dialog.lb .nx { right: 14px; }
+
+.reveal { opacity: 0; transform: translateY(22px); transition: opacity .7s ease, transform .7s ease; }
+.reveal.in { opacity: 1; transform: none; }
+.js-off .reveal { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .reveal { opacity: 1; transform: none; } .hero .bgv { display: none; }
+}
+</style>
+</head>
+<body class="page-underneath">
+<a class="skip" href="#main">Ir al contenido</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-dl" viewBox="0 0 16 16"><path fill="currentColor" d="M7 1h2v8h2.5L8 13 4.5 9H7zM2 14h12v2H2z"/></symbol>
+<symbol id="i-windows" viewBox="0 0 16 16"><path fill="currentColor" d="M1 2.8l5.7-.8v5.6H1zM7.6 1.9L15 1v6.6H7.6zM1 8.4h5.7V14L1 13.2zm6.6 0H15V15l-7.4-1z"/></symbol>
+<symbol id="i-mac" viewBox="0 0 16 16"><path fill="currentColor" d="M10.8 0c.1 1-.3 2-1 2.7-.6.7-1.6 1.2-2.5 1.1-.1-1 .4-2 1-2.6.7-.7 1.7-1.2 2.5-1.2zM13.9 11.6c-.4.9-.6 1.3-1.1 2.1-.7 1.1-1.7 2.3-2.9 2.3-1.1 0-1.4-.7-2.8-.7-1.5 0-1.8.7-2.9.7-1.2 0-2.1-1.2-2.8-2.3C-.4 10.6-.6 7.1.6 5.2c.9-1.4 2.2-2.2 3.5-2.2 1.3 0 2.1.7 3.2.7 1 0 1.7-.7 3.2-.7 1.1 0 2.3.6 3.2 1.7-2.8 1.5-2.4 5.6.2 6.9z"/></symbol>
+<symbol id="i-android" viewBox="0 0 16 16"><path fill="currentColor" d="M3 6h10v6.5a1 1 0 0 1-1 1h-1V16H9.5v-2.5h-3V16H5v-2.5H4a1 1 0 0 1-1-1zM3 5a5 5 0 0 1 10 0zM.5 6.2a1 1 0 0 1 2 0v4.6a1 1 0 0 1-2 0zm13 0a1 1 0 0 1 2 0v4.6a1 1 0 0 1-2 0zM4.6.6l1 1.7M11.4.6l-1 1.7"/><circle cx="6" cy="3.6" r=".6" fill="#1a0f08"/><circle cx="10" cy="3.6" r=".6" fill="#1a0f08"/></symbol>
+</svg>
+<header class="top">
+  <a class="brand" href="../../es/" aria-label="STRANDED: The Ashen Relics">STRANDED</a>
+  <button class="burger" aria-expanded="false" aria-controls="links">☰ Menú</button>
+  <nav class="links" id="links" aria-label="STRANDED: The Ashen Relics"><a href="../../es/">Inicio</a><a href="../../es/news/">Noticias</a><a href="../../es/world/">Mundo</a><a href="../../es/underneath/" aria-current="page">El Subsuelo</a><a href="../../es/soundtrack/">Banda sonora</a><a href="../../es/beta/">Playtest</a><a href="../../es/press/">Prensa</a><a class="lang" href="../../underneath/" hreflang="en" lang="en">English</a></nav>
+  <a class="btn primary sm" href="../../es/#play">Descargar gratis</a>
+</header>
+<main id="main">
+<div class="dhero">
+  <img class="poster" src="../../assets/under_hero.jpg" alt="" width="1280" height="720">
+  <video class="bgv" autoplay muted loop playsinline aria-hidden="true" poster="../../assets/under_hero.jpg"><source src="../../assets/under_hero.mp4" type="video/mp4"></video>
+  <div class="wrap">
+    <p class="kicker">Nueva actualización</p>
+    <h1 class="dtitle">El Subsuelo</h1>
+    <p class="tagline">Hace cuarenta años, la Halcyon cayó a la oscuridad bajo Karush. Desde entonces, alguien hace la guardia.</p>
+    <div class="ubtns center"><a class="btn primary" href="#trailer">▶ Ver el tráiler</a><a class="btn ghost" href="#get">Juégalo gratis →</a></div>
+  </div>
+</div>
+<section class="story reveal"><div class="wrap">
+  <h2>Cuarenta años en la oscuridad</h2>
+  <p>Bajo <b>Haven</b>, en la plaza, una escotilla se abre a una cueva del doble del tamaño de Karush. Seis regiones descienden por ella, cada una más honda y más oscura que la anterior, y la luz que llevas es la única que hay.</p><p>La <b>Halcyon</b> cayó en ella hace cuarenta años. Parte de su tripulación sigue allí abajo, con sus fuegos encendidos; el resto yace donde cayó. Su dron de a bordo espera a que lo despierten, y los recuerda a todos.</p><p>Y en lo más hondo, bajo un trono, algo lleva esperando más que ninguno de ellos.</p>
+  <div class="stats dstats"><div class="stat slab"><span class="n" data-to="6">6</span><span class="l">regiones</span></div><div class="stat slab"><span class="n" data-to="4">4</span><span class="l">señores de lo profundo</span></div><div class="stat slab"><span class="n" data-to="5">5</span><span class="l">fuegos de los perdidos</span></div><div class="stat slab"><span class="n" data-to="56">56</span><span class="l">que no lo lograron</span></div><div class="stat slab"><span class="n" data-to="3">3</span><span class="l">pruebas de los muertos</span></div><div class="stat slab"><span class="n" data-to="1">1</span><span class="l">Rey</span></div></div>
+</div></section>
+<section class="trailer reveal" id="trailer"><div class="wrap">
+  <h2>La guardia</h2><p class="lead" style="margin-top:-8px">El tráiler del Subsuelo: Sen, la guardia que hizo, y el Rey en el fondo de todo.</p>
+  <div class="player slab" data-video="../../assets/trailer_watch.mp4" data-title="La guardia">
+    <img src="../../assets/trailer_poster.jpg" alt="" width="1920" height="1080" loading="lazy">
+    <button class="play" aria-label="Ver el tráiler"><span class="gem"></span><span class="lbl">Ver el tráiler</span></button>
+  </div>
+  <p class="yt-note">El primer tráiler sigue en <a href="https://www.youtube.com/watch?v=DrMd32nimXE">YouTube</a></p>
+</div></section>
+<section class="reveal"><div class="wrap"><h2>Seis regiones, de arriba abajo</h2><div class="regions"><div class="region slab"><h3>THE HALCYON&#x27;S WAKE</h3><p>Donde cayó la primera nave, y donde su dron espera a que lo despierten.</p></div><div class="region slab"><h3>THE HOLLOW WARRENS</h3><p>Excavadas por cosas que nunca vieron el sol.</p></div><div class="region slab"><h3>THE DROWNED GALLERIES</h3><p>El mar encontró por dónde entrar, hace mucho.</p></div><div class="region slab"><h3>THE SUNDER</h3><p>El suelo del mundo, partido de lado a lado.</p></div><div class="region slab"><h3>THE GLOWFIELDS</h3><p>Una luz pálida que no es luz, y que no es amable.</p></div><div class="region slab"><h3>THE EMBER DEEP</h3><p>Lo profundo mantuvo un solo fuego encendido.</p></div></div></div></section>
+<section class="reveal"><div class="wrap"><h2>Los cuatro señores de lo profundo</h2><p class="lead" style="margin-top:-8px">Cada uno espera en su propia arena, dentro de un anillo de luz que se cierra a tu alrededor cuando empieza la pelea y se abre a toda la sala. Atrae a un señor que embiste contra el anillo y se queda ahí, aturdido.</p><div class="guardians"><article id="l-lord_warden" class="guardian slab" data-full="../../assets/shot_lord_warden.png" data-cap="THE FIRST WARDEN" aria-label="THE FIRST WARDEN">
+  <div class="media"><img src="../../assets/thumb_lord_warden.jpg" alt="THE FIRST WARDEN" loading="lazy" width="960" height="540"></div>
+  <button class="btn ghost sm reveal-btn">Spoiler de la historia · Mostrar</button>
+  <div class="gtext"><span class="num">✦</span><h3>THE FIRST WARDEN</h3><p class="where">Región: The Hollow Warrens</p><p>Vigilaba la oscuridad antes de que existiera Karush. Derríbalo y te deja la Deeplight, un destello que aturde todo lo que toca y abre los sellos oscuros.</p></div>
+</article><article id="l-lord_colossus" class="guardian slab" data-full="../../assets/shot_lord_colossus.png" data-cap="THE DROWNED COLOSSUS" aria-label="THE DROWNED COLOSSUS">
+  <div class="media"><img src="../../assets/thumb_lord_colossus.jpg" alt="THE DROWNED COLOSSUS" loading="lazy" width="960" height="540"></div>
+  <button class="btn ghost sm reveal-btn">Spoiler de la historia · Mostrar</button>
+  <div class="gtext"><span class="num">✦</span><h3>THE DROWNED COLOSSUS</h3><p class="where">Región: The Drowned Galleries</p><p>Entró con el agua y nunca volvió a salir. Atrae su embestida contra el anillo y se queda ahí, aturdido.</p></div>
+</article><article id="l-lord_summoner" class="guardian slab" data-full="../../assets/shot_lord_summoner.png" data-cap="THE BONE SUMMONER" aria-label="THE BONE SUMMONER">
+  <div class="media"><img src="../../assets/thumb_lord_summoner.jpg" alt="THE BONE SUMMONER" loading="lazy" width="960" height="540"></div>
+  <button class="btn ghost sm reveal-btn">Spoiler de la historia · Mostrar</button>
+  <div class="gtext"><span class="num">✦</span><h3>THE BONE SUMMONER</h3><p class="where">Región: The Sunder</p><p>Llama a los muertos del Sunder para que vuelvan a ponerse en pie, y vienen.</p></div>
+</article><article id="l-lord_flames" class="guardian slab" data-full="../../assets/shot_lord_flames.png" data-cap="THE LORD OF FLAMES" aria-label="THE LORD OF FLAMES">
+  <div class="media"><img src="../../assets/thumb_lord_flames.jpg" alt="THE LORD OF FLAMES" loading="lazy" width="960" height="540"></div>
+  <button class="btn ghost sm reveal-btn">Spoiler de la historia · Mostrar</button>
+  <div class="gtext"><span class="num">✦</span><h3>THE LORD OF FLAMES</h3><p class="where">Región: The Ember Deep</p><p>El único fuego que lo profundo mantuvo encendido, con una cadena y una lanza. Deja tras de sí Umbra, un proyectil de oscuridad que encuentra su blanco.</p></div>
+</article></div></div></section>
+<section class="reveal"><div class="wrap"><h2>Quién hace la guardia</h2><div class="guardians"><article id="d-deep_camp" class="guardian slab" data-full="../../assets/shot_deep_camp.png" data-cap="THE HALCYON&#x27;S LOST" aria-label="THE HALCYON&#x27;S LOST">
+  <div class="media"><img src="../../assets/thumb_deep_camp.jpg" alt="THE HALCYON&#x27;S LOST" loading="lazy" width="960" height="540"></div>
+  <button class="btn ghost sm reveal-btn">Spoiler de la historia · Mostrar</button>
+  <div class="gtext"><span class="num">✦</span><h3>THE HALCYON&#x27;S LOST</h3><p class="where">Their fires, all through the deep</p><p>Cinco tripulantes de la Halcyon aún mantienen fuegos en la oscuridad, y el resto yace donde cayó, con algo que encontrar. El dron era suyo: corre hacia ellos junto a sus fuegos, y se tumba al lado de los que no lo lograron.</p></div>
+</article><article id="d-sen" class="guardian slab" data-full="../../assets/shot_sen.png" data-cap="THE GLITCHED BLADE" aria-label="THE GLITCHED BLADE">
+  <div class="media"><img src="../../assets/thumb_sen.jpg" alt="THE GLITCHED BLADE" loading="lazy" width="960" height="540"></div>
+  <button class="btn ghost sm reveal-btn">Spoiler de la historia · Mostrar</button>
+  <div class="gtext"><span class="num">✦</span><h3>THE GLITCHED BLADE</h3><p class="where">The Glowfields</p><p>Sen, el espadachín de la Halcyon, salió a los campos pálidos a buscar al resto, y no volvió. Aún hace su guardia allí. Derrótalo, y tráelo a casa.</p></div>
+</article><article id="d-coliseum" class="guardian slab" data-full="../../assets/shot_coliseum.png" data-cap="THE COLISEUM OF THE DEAD" aria-label="THE COLISEUM OF THE DEAD">
+  <div class="media"><img src="../../assets/thumb_coliseum.jpg" alt="THE COLISEUM OF THE DEAD" loading="lazy" width="960" height="540"></div>
+  <button class="btn ghost sm reveal-btn">Spoiler de la historia · Mostrar</button>
+  <div class="gtext"><span class="num">✦</span><h3>THE COLISEUM OF THE DEAD</h3><p class="where">The top of the Underneath</p><p>Cuando cae el Unmade, un camino sube hasta una arena donde los muertos miran desde las gradas: las Pruebas, la Procesión de todos los Guardianes otra vez, la Oscuridad Sin Fin, y la novena espada, Requiem.</p></div>
+</article><article id="d-king" class="guardian slab spoiler" data-full="../../assets/shot_king.png" data-cap="THE KING OF THE UNDERWORLD" aria-label="Spoiler de la historia">
+  <div class="media"><img src="../../assets/thumb_king.jpg" alt="" loading="lazy" width="960" height="540"></div>
+  <button class="btn ghost sm reveal-btn">Spoiler de la historia · Mostrar</button>
+  <div class="gtext"><span class="num">✦</span><h3>THE KING OF THE UNDERWORLD</h3><p class="where">The throne at the bottom of the fissure</p><p>Derriba a los cuatro señores y trae a Sen a casa, y una grieta de luz pálida rasga lo profundo hasta un trono. Sus señores vuelven a por ti, y luego él, con corona y lanza. Un rey nunca se doblega.</p></div>
+</article></div></div></section>
+<section class="reveal"><div class="wrap"><h2>También allí abajo</h2><div class="cards"><div class="card slab"><b>El dron de a bordo</b>Despiértalo en el Halcyon&#x27;s Wake y va adonde tú vayas. Conoce a su antigua tripulación, juega a buscar su piedra, te trae cosas de la oscuridad y se tumba a tu lado cuando caes. Tu vínculo con él crece hasta el nivel 10.</div><div class="card slab"><b>La Deeplight y Umbra</b>Toma la Deeplight del First Warden, un destello que aturde todo lo que toca, agranda tu farol y abre los sellos oscuros. Más abajo, el Lord of Flames te deja Umbra.</div><div class="card slab"><b>Recuerdos</b>Una pestaña de RECUERDOS reproduce el pasado como una película antigua: la guardia nocturna de Sen hace cuarenta años, la luz pálida, y la guardia que hace ahora.</div><div class="card slab"><b>La Llama Encantadora</b>Seis encantamientos para tu hoja, de Emberbite y Rimebite a Last Light y Stillward. Lleva uno a la vez, dos cuando caigan los cuatro señores.</div><div class="card slab"><b>La forja profunda</b>Derriba a los cuatro señores y las forjas arden más hondo: tres niveles más de Vitalidad, Filo y Sintonía, y Temple, que aligera cada golpe.</div><div class="card slab"><b>Una oscuridad que se mueve</b>La lava se agita en el Ember Deep, la luz ondula por las Drowned Galleries y los Glowfields, las vainas de los Warrens laten como un corazón, y cuando se abre la fisura, brechas de luz recorren las seis regiones.</div></div></div></section>
+<section class="install reveal" id="get"><div class="wrap">
+  <h2>Cómo llegar</h2>
+  <p class="lead">Entra en la plaza de Haven y baja por la escotilla. El Subsuelo es parte del playtest gratis, en Windows, macOS y Android, y tu partida se conserva.</p>
+  <div class="dl play-dl">
+      <a class="btn primary big" href="https://detroit-0s.itch.io/stranded-the-ashen-relics"><svg class="os-ico"><use href="#i-dl"></use></svg><span><b>Descargar gratis</b><small>Gratis · v0.28</small></span></a>
+      <p class="dl-note" hidden></p>
+      <p class="dl-other">Otras plataformas: <a data-os="windows" href="https://detroit-0s.itch.io/stranded-the-ashen-relics">Windows</a> · <a data-os="mac" href="https://github.com/detroit0s/stranded-ashen-relics/releases/download/v0.28/STRANDED-v0.28-macOS.zip">macOS</a> · <a data-os="android" href="https://github.com/detroit0s/stranded-ashen-relics/releases/download/v0.28/STRANDED-v0.27-android.apk">Android</a> · <a href="https://github.com/detroit0s/stranded-ashen-relics/releases">Todas las versiones en GitHub</a></p>
+      <p class="dl-other"><a href="/es/underneath/"><b>El Subsuelo</b></a>: ya abierto, y dentro del juego que descargas: baja por la escotilla de la plaza de Haven a una cueva del doble del tamaño de Karush. Sin descarga aparte.</p>
+    </div>
+  <p style="margin-top:22px"><a href="../world/">Ver todo Karush →</a></p>
+</div></section>
+</main>
+<footer>
+  <p>Un juego de <b>detroit0s</b>. Arte: los packs de <b>STRANDED</b> de <b>Penusbmic</b>.</p>
+  <nav><a href="https://detroit-0s.itch.io/stranded-the-ashen-relics">itch.io</a><a href="https://github.com/detroit0s/stranded-ashen-relics/releases">GitHub</a><a href="../../es/news/">Noticias</a><a href="../../es/world/">Mundo</a><a href="../../es/underneath/">El Subsuelo</a><a href="../../es/soundtrack/">Banda sonora</a><a href="../../es/beta/">Playtest</a><a href="../../es/press/">Prensa</a><a href="../../es/privacy/">Privacidad</a><a href="../../underneath/" lang="en">English</a></nav>
+  <p class="copyright" style="margin-top:18px;font-size:12px;opacity:0.7;max-width:640px;margin-left:auto;margin-right:auto;line-height:1.5;">© 2026 detroit0s. Todos los derechos reservados. STRANDED: The Ashen Relics, su código, mundo, textos y música son propiedad de detroit0s y no pueden copiarse, extraerse ni reutilizarse. Los recursos artísticos siguen siendo propiedad de sus creadores.</p>
+</footer>
+<dialog class="lb" aria-label="El Subsuelo">
+  <img alt=""><p></p>
+  <button class="x" aria-label="Cerrar">✕</button><button class="pv" aria-label="Anterior">‹</button><button class="nx" aria-label="Siguiente">›</button>
+</dialog>
+<script type="application/json" id="i18n">{"dl_for": "Descargar para {os}", "dl_ios": "Aún no está para iPhone ni iPad: juega en Windows, macOS o Android", "dl_linux": "Aún no hay versión para Linux: Windows, macOS y Android", "os": {"windows": "Windows", "mac": "macOS", "android": "Android"}}</script>
+<script>
+(() => {
+  const L = JSON.parse(document.getElementById('i18n').textContent);
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.documentElement.classList.remove('js-off');
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+
+  // ---- the menu on small screens
+  const burger = $('.burger'), links = $('#links');
+  if (burger) burger.addEventListener('click', () => { const o = links.classList.toggle('open'); burger.setAttribute('aria-expanded', o); });
+
+  // ---- the download button, for the device you're on (Windows goes to itch.io, macOS and Android straight to the file)
+  const ua = navigator.userAgent, plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+  const os = /Android/i.test(ua) ? 'android' : (/iPhone|iPad|iPod/i.test(ua) || (/Mac/i.test(plat) && navigator.maxTouchPoints > 1)) ? 'ios'
+           : /Win/i.test(plat) ? 'windows' : /Mac/i.test(plat) ? 'mac' : /Linux|CrOS/i.test(plat) ? 'linux' : 'other';
+  $$('.dl').forEach(dl => {
+    const btn = dl.querySelector('.btn'), other = dl.querySelector('.dl-other'), note = dl.querySelector('.dl-note');
+    const pick = other && other.querySelector(`a[data-os="${os}"]`);
+    if (pick) {
+      btn.href = pick.href;
+      btn.querySelector('b').textContent = L.dl_for.replace('{os}', L.os[os]);
+      btn.querySelector('use').setAttribute('href', '#i-' + os);
+      pick.hidden = true;
+      const s = pick.nextSibling; if (s && s.nodeType === 3) s.textContent = ' ';
+    } else if (note && (os === 'ios' || os === 'linux')) { note.textContent = os === 'ios' ? L.dl_ios : L.dl_linux; note.hidden = false; }
+  });
+
+  // ---- sections rise in, numbers count up
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('in'); io.unobserve(e.target);
+    e.target.querySelectorAll('.n[data-to]').forEach(n => {
+      const to = +n.dataset.to;
+      if (calm) { n.textContent = to; return; }
+      const t0 = performance.now(), d = 900 + to * 8;
+      const step = now => { const k = Math.min(1, (now - t0) / d); n.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    });
+  }), { threshold: 0.08 });
+  $$('.reveal').forEach(el => io.observe(el));
+
+  // ---- pictures open large (arrows move between them, Esc closes)
+  const lb = $('dialog.lb');
+  if (lb) {
+    const lbImg = lb.querySelector('img'), lbCap = lb.querySelector('p');
+    const figs = $$('[data-full]');
+    let cur = 0;
+    const show = i => { cur = (i + figs.length) % figs.length; const f = figs[cur]; lbImg.src = f.dataset.full; lbImg.alt = f.dataset.cap || ''; lbCap.textContent = f.dataset.cap || ''; };
+    figs.forEach((f, i) => {
+      f.tabIndex = 0;
+      const open = () => { if (f.classList.contains('spoiler')) return; show(i); lb.showModal(); };
+      f.addEventListener('click', e => { if (!e.target.closest('.reveal-btn')) open(); });
+      f.addEventListener('keydown', e => { if (e.target === f && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(); } });
+    });
+    lb.querySelector('.x').onclick = () => lb.close();
+    lb.querySelector('.pv').onclick = () => show(cur - 1);
+    lb.querySelector('.nx').onclick = () => show(cur + 1);
+    lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });
+    lb.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') show(cur - 1); if (e.key === 'ArrowRight') show(cur + 1); });
+  }
+
+  // ---- clips: point at a Guardian and it fights (on a touch screen: the one most in view)
+  const clipBoxes = $$('.media[data-clip]');
+  if (clipBoxes.length && !calm) {
+    const start = m => {
+      if (m.closest('.spoiler')) return;
+      let v = m.querySelector('video');
+      if (!v) { v = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('aria-hidden', 'true');
+                v.src = m.dataset.clip; v.addEventListener('playing', () => m.classList.add('playing')); m.insertBefore(v, m.querySelector('figcaption')); }
+      v.play().catch(() => {});
+    };
+    const stop = m => { const v = m.querySelector('video'); if (v) v.pause(); m.classList.remove('playing'); };
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      clipBoxes.forEach(m => { const card = m.closest('figure, article') || m;
+        card.addEventListener('mouseenter', () => start(m)); card.addEventListener('mouseleave', () => stop(m));
+        card.addEventListener('focus', () => start(m)); card.addEventListener('blur', () => stop(m)); });
+    } else {
+      const seen = new Map();
+      const pick = () => { let best = null, bestR = 0.55; seen.forEach((r, m) => { if (r > bestR) { best = m; bestR = r; } });
+                           clipBoxes.forEach(m => m === best ? start(m) : stop(m)); };
+      const io2 = new IntersectionObserver(es => { es.forEach(e => seen.set(e.target, e.intersectionRatio)); pick(); }, { threshold: [0, 0.55, 0.8, 1] });
+      clipBoxes.forEach(m => io2.observe(m));
+    }
+  }
+
+  // ---- the interactive map: drag, zoom, regions that light up, markers with a card
+  const mv = $('.mapview');
+  if (mv) {
+    const inner = mv.querySelector('.mapinner'), tip = mv.querySelector('.maptip'), card = mv.querySelector('.mapcard');
+    let s = 1, x = 0, y = 0;
+    const W = () => mv.clientWidth, H = () => mv.clientHeight, IH = () => W() * inner.querySelector('img').naturalHeight / (inner.querySelector('img').naturalWidth || 1);
+    const fit = () => Math.min(1, H() / IH());               // the whole map fits
+    const clamp = () => { const iw = W() * s, ih = IH() * s;
+      x = iw <= W() ? (W() - iw) / 2 : Math.min(0, Math.max(W() - iw, x)); y = ih <= H() ? (H() - ih) / 2 : Math.min(0, Math.max(H() - ih, y)); };
+    const apply = () => { clamp(); inner.style.transform = `translate(${x}px,${y}px) scale(${s})`; inner.style.setProperty('--inv', (1 / s).toFixed(3)); };
+    const zoomAt = (f, cx, cy) => { const ns = Math.max(fit(), Math.min(8, s * f)); x = cx - (cx - x) * ns / s; y = cy - (cy - y) * ns / s; s = ns; apply(); };
+    const reset = () => { s = fit(); x = 0; y = 0; apply(); };
+    const img = inner.querySelector('img'); if (img.complete) reset(); else img.addEventListener('load', reset); addEventListener('resize', apply);
+    mv.addEventListener('wheel', e => { e.preventDefault(); const r = mv.getBoundingClientRect(); zoomAt(Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+    $$('.zoom button').forEach(b => b.addEventListener('click', () => { const z = +b.dataset.z; if (!z) reset(); else zoomAt(z > 0 ? 1.5 : 1 / 1.5, W() / 2, H() / 2); }));
+    const ptrs = new Map(); let last = null, moved = 0, pinch = 0;
+    mv.addEventListener('pointerdown', e => { if (e.target.closest('.mapcard')) return; ptrs.set(e.pointerId, e); last = e; moved = 0; try { mv.setPointerCapture(e.pointerId); } catch (_) {} if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); } });
+    mv.addEventListener('pointermove', e => {
+      if (!ptrs.has(e.pointerId)) return;
+      ptrs.set(e.pointerId, e);
+      if (ptrs.size === 2) { const [a, b] = [...ptrs.values()], d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), r = mv.getBoundingClientRect();
+        if (pinch) zoomAt(d / pinch, (a.clientX + b.clientX) / 2 - r.left, (a.clientY + b.clientY) / 2 - r.top); pinch = d; moved += 10; return; }
+      const dx = e.clientX - last.clientX, dy = e.clientY - last.clientY; last = e; moved += Math.abs(dx) + Math.abs(dy);
+      if (moved > 4) { mv.classList.add('drag'); x += dx; y += dy; apply(); tip.hidden = true; }
+    });
+    const up = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = 0; if (!ptrs.size) mv.classList.remove('drag'); };
+    mv.addEventListener('pointerup', up); mv.addEventListener('pointercancel', up);
+    mv.addEventListener('keydown', e => { const k = { ArrowLeft: [40, 0], ArrowRight: [-40, 0], ArrowUp: [0, 40], ArrowDown: [0, -40] }[e.key];
+      if (k) { e.preventDefault(); x += k[0]; y += k[1]; apply(); } if (e.key === '+' || e.key === '=') zoomAt(1.5, W() / 2, H() / 2); if (e.key === '-') zoomAt(1 / 1.5, W() / 2, H() / 2); });
+    // point at a region: it lights up, with its name
+    const regs = $$('.rg');
+    const showTip = (e, html) => { const r = mv.getBoundingClientRect(); tip.innerHTML = html; tip.hidden = false;
+      tip.style.left = Math.min(e.clientX - r.left + 14, r.width - tip.offsetWidth - 8) + 'px'; tip.style.top = (e.clientY - r.top + 14) + 'px'; };
+    regs.forEach(g => {
+      g.addEventListener('pointerenter', () => { regs.forEach(o => o.classList.toggle('on', o === g)); });
+      g.addEventListener('pointermove', e => { if (!mv.classList.contains('drag') && e.pointerType === 'mouse') showTip(e, `<b>${g.dataset.name}</b>${g.dataset.p}`); });
+      g.addEventListener('pointerleave', () => { g.classList.remove('on'); tip.hidden = true; });
+    });
+    // markers: a name on hover, a card on click
+    const marks = $$('.mk');
+    marks.forEach(m => {
+      m.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') showTip(e, `<b>${m.dataset.name}</b>${m.dataset.k1}`); });
+      m.addEventListener('pointerleave', () => { tip.hidden = true; });
+      m.addEventListener('click', () => { if (moved > 4) return; marks.forEach(o => o.classList.toggle('sel', o === m)); tip.hidden = true;
+        card.querySelector('.k').textContent = m.dataset.k1; card.querySelector('h3').textContent = m.dataset.name;
+        card.querySelector('p').textContent = m.dataset.p; card.querySelector('.lnk').innerHTML = m.dataset.x; card.hidden = false; });
+    });
+    card.querySelector('.x').addEventListener('click', () => { card.hidden = true; marks.forEach(o => o.classList.remove('sel')); });
+    card.addEventListener('pointerdown', e => e.stopPropagation());
+    $$('.flt input').forEach(c => c.addEventListener('change', () => marks.forEach(m => { if (m.dataset.kind === c.dataset.kind) m.classList.toggle('off', !c.checked); })));
+  }
+
+  // ---- spoilers (the World page)
+  $$('.reveal-btn').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); b.closest('.spoiler').classList.remove('spoiler'); b.remove(); }));
+
+  // ================================================================ the home page
+  const hero = $('.hero');
+  if (hero) {
+    const top = $('header.top');
+    const solid = () => top.classList.toggle('solid', scrollY > innerHeight * 0.6);
+    addEventListener('scroll', solid, { passive: true }); solid();
+    // the gameplay behind the logo: never with reduced motion or a data saver
+    const v = hero.querySelector('.bgv');
+    if (v && !calm && !(navigator.connection && navigator.connection.saveData)) {
+      v.addEventListener('playing', () => v.classList.add('on'), { once: true });
+      const src = v.querySelector('source'); src.src = src.dataset.src; v.load();
+      v.play().catch(() => {});
+      new IntersectionObserver(e => { e[0].isIntersecting ? v.play().catch(() => {}) : v.pause(); }).observe(hero);
+    }
+    // embers and ash over it, and a burst of sparks when the logo strikes
+    const cv = $('#embers'), cx = cv.getContext('2d');
+    let W = 0, H = 0, parts = [], on = true;
+    const PX = 3;
+    const size = () => { W = cv.width = Math.ceil(hero.offsetWidth / PX); H = cv.height = Math.ceil(hero.offsetHeight / PX); };
+    const ember = burst => {
+      if (burst) { const a = Math.random() * Math.PI * 2, s = 0.6 + Math.random() * 2.6;
+        return { x: W / 2, y: H * 0.34, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 0.6, life: 50 + Math.random() * 40, kind: 2 }; }
+      const ash = Math.random() < 0.45;
+      return { x: Math.random() * W, y: ash ? -2 : H + 2, vx: (Math.random() - 0.5) * 0.15, vy: ash ? 0.12 + Math.random() * 0.18 : -(0.1 + Math.random() * 0.3),
+               life: 400 + Math.random() * 500, kind: ash ? 0 : 1, ph: Math.random() * 6 };
+    };
+    size(); addEventListener('resize', size);
+    for (let i = 0; i < 60; i++) { const p = ember(); p.y = Math.random() * H; parts.push(p); }
+    if (!calm) setTimeout(() => { for (let i = 0; i < 70; i++) parts.push(ember(true)); }, 600);
+    new IntersectionObserver(e => on = e[0].isIntersecting).observe(hero);
+    let t = 0;
+    const frame = () => {
+      requestAnimationFrame(frame);
+      if (!on || document.hidden) return;
+      t++; cx.clearRect(0, 0, W, H);
+      for (let i = parts.length - 1; i >= 0; i--) {
+        const p = parts[i];
+        p.x += p.vx + (p.kind === 1 ? Math.sin((t + p.ph * 60) / 50) * 0.08 : 0); p.y += p.vy; p.life--;
+        if (p.kind === 2) { p.vy += 0.03; p.vx *= 0.985; }
+        if (p.life <= 0 || p.y < -4 || p.y > H + 4 || p.x < -4 || p.x > W + 4) { parts.splice(i, 1); if (p.kind !== 2) parts.push(ember()); continue; }
+        const a = p.kind === 2 ? Math.min(1, p.life / 30) : 0.55 + 0.45 * Math.sin((t + p.ph * 100) / 20);
+        cx.fillStyle = p.kind === 0 ? `rgba(190,170,160,${0.35 * a})` : p.kind === 1 ? `rgba(255,${120 + (p.ph * 20 | 0)},50,${a})` : `rgba(255,220,140,${a})`;
+        cx.fillRect(p.x | 0, p.y | 0, 1, 1);
+      }
+    };
+    if (!calm) frame();
+    // PRESS START moves on to the story
+    const go = () => $('#s1').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
+    $('.press').addEventListener('click', go);
+    addEventListener('keydown', e => {
+      if ((e.key === 'Enter' || e.key === ' ') && scrollY < 40 && !$('dialog[open]') && !(e.target.closest && e.target.closest('a,button,video,input'))) { e.preventDefault(); go(); }
+    });
+    // the Sun Clock (noon at the top, dusk at the bottom), and a heart in the Sword for each section
+    const root = document.documentElement.style, hour = $('#hour');
+    const SUNS = [[255, 214, 120], [255, 168, 72], [232, 92, 52], [150, 60, 110]];
+    let stage = -1;
+    const secs = $$('[data-heart]'), hearts = $$('.heart');
+    hearts.forEach((h, i) => h.addEventListener('click', () => secs[i].scrollIntoView({ behavior: calm ? 'auto' : 'smooth' })));
+    const tick = () => {
+      const max = document.documentElement.scrollHeight - innerHeight, p = Math.max(0, Math.min(1, max > 0 ? scrollY / max : 0));
+      const f = p * (SUNS.length - 1), i = Math.min(SUNS.length - 2, Math.floor(f)), k = f - i;
+      root.setProperty('--sun', SUNS[i].map((v, j) => Math.round(v + (SUNS[i + 1][j] - v) * k)).join(','));
+      root.setProperty('--sun-x', (78 - p * 18) + '%'); root.setProperty('--sun-y', (8 + p * 70) + '%');
+      root.setProperty('--dusk', Math.max(0, (p - 0.45) / 0.55).toFixed(3));
+      const s = Math.min(SUNS.length - 1, Math.round(f));
+      if (s !== stage) { stage = s; hour.textContent = L.sunclock + ': ' + L.stages[s]; }
+      let here = 0; secs.forEach((sc, j) => { if (sc.getBoundingClientRect().top < innerHeight * 0.5) here = j; });
+      hearts.forEach((h, j) => { h.classList.toggle('lit', j <= here); h.classList.toggle('here', j === here); });
+    };
+    let busy = false;
+    addEventListener('scroll', () => { if (!busy) { busy = true; requestAnimationFrame(() => { tick(); busy = false; }); } }, { passive: true });
+    addEventListener('resize', tick); tick();
+    // the title theme, only when asked; the trailer stops it
+    const music = $('#music'), btn = $('#mbtn'), hit = new Audio(btn.dataset.hit);
+    music.volume = 0.4; hit.volume = 0.5;
+    const setMusic = on => { btn.setAttribute('aria-pressed', on); btn.lastChild.textContent = ' ' + (on ? L.music_on : L.music_off);
+      if (on) { hit.currentTime = 0; hit.play().catch(() => {}); music.play().catch(() => setMusic(false)); } else music.pause(); };
+    btn.addEventListener('click', () => setMusic(btn.getAttribute('aria-pressed') !== 'true'));
+    const player = $('.player');
+    if (player) player.addEventListener('click', () => {
+      if (player.querySelector('iframe, video')) return;
+      setMusic(false);
+      if (player.dataset.video) {
+        const vd = document.createElement('video');
+        vd.src = player.dataset.video; vd.controls = true; vd.autoplay = true; vd.playsInline = true; vd.title = player.dataset.title;
+        player.appendChild(vd); vd.play().catch(() => {}); player.querySelector('.play').remove(); player.style.cursor = 'default';
+        return;
+      }
+      const f = document.createElement('iframe');
+      f.src = 'https://www.youtube-nocookie.com/embed/' + player.dataset.yt + '?autoplay=1&rel=0&modestbranding=1&playsinline=1';
+      f.title = player.dataset.title; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
+      player.appendChild(f); player.querySelector('.play').remove(); player.style.cursor = 'default';
+    });
+  }
+
+  // ================================================================ the soundtrack: one player for the list
+  const items = $$('.track');
+  if (items.length) {
+    const au = new Audio(); au.preload = 'none';
+    let cur = -1;
+    const fmt = s => isFinite(s) ? Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0') : '';
+    const set = playing => items.forEach((it, j) => { const on = j === cur && playing; it.classList.toggle('on', on);
+      const b = it.querySelector('.tb'); b.textContent = on ? '❚❚' : '▶'; b.setAttribute('aria-label', (on ? L.pause : L.play) + ': ' + it.dataset.name); });
+    const playAt = i => { if (i === cur) { au.paused ? au.play() : au.pause(); return; }
+      if (cur >= 0) items[cur].querySelector('.bar i').style.width = '0';
+      cur = i; au.src = items[i].dataset.src; au.play().catch(() => {}); };
+    items.forEach((it, i) => it.addEventListener('click', () => playAt(i)));
+    au.addEventListener('play', () => set(true)); au.addEventListener('pause', () => set(false));
+    au.addEventListener('ended', () => { if (cur < items.length - 1) playAt(cur + 1); else set(false); });
+    au.addEventListener('timeupdate', () => { const it = items[cur]; if (!it) return;
+      it.querySelector('.bar i').style.width = (au.currentTime / (au.duration || 1) * 100) + '%';
+      it.querySelector('.len').textContent = fmt(au.currentTime) + ' / ' + fmt(au.duration); });
+  }
+
+  // ================================================================ the playtest's live totals (totals only: never a tester)
+  const live = $('#live');
+  if (live && live.dataset.url) {
+    fetch(live.dataset.url + '/rest/v1/rpc/beta_summary', { method: 'POST', body: '{}',
+      headers: { apikey: live.dataset.key, Authorization: 'Bearer ' + live.dataset.key, 'Content-Type': 'application/json' } })
+      .then(r => r.ok ? r.json() : Promise.reject(r.status)).then(d => {
+        if (!d || !d.testers) return;
+        const n = (v, l) => `<div class="stat slab"><span class="n">${v}</span><span class="l">${l}</span></div>`;
+        let h = `<div class="big-stats">${n(d.testers, L.testers)}${n(d.hours, L.hours)}${n(d.wins, L.beaten)}${n(d.deaths, L.falls)}</div>`;
+        const G = { guardian1: 'I · THE QUIET ONE', guardian2: 'II · THE FLAME BEING', guardian3: 'III · THE DAGGER CHOIR', guardian4: 'IV · THE BROOD MOTHER',
+                    guardian5: 'V · HAMMERFALL', guardian6: 'VI · FROSTFANG', guardian7: 'VII · ???', unmade: '???' };
+        const rows = (d.guardians || []).filter(g => G[g.guardian]);
+        if (rows.length) h += `<h3 style="margin:28px 0 12px">${L.table_h}</h3><div class="slab scroll"><table class="data"><thead><tr><th>${L.g}</th><th>${L.diff}</th><th class="n">${L.fights}</th><th class="n">${L.rate}</th><th class="n">${L.time}</th></tr></thead><tbody>` +
+          rows.map(g => { const f = g.wins + g.losses; return `<tr><td>${G[g.guardian]}</td><td>${g.difficulty || ''}</td><td class="n">${f}</td><td class="n">${f ? Math.round(g.wins / f * 100) + '%' : '–'}</td><td class="n">${g.avg_seconds ? g.avg_seconds + ' s' : '–'}</td></tr>`; }).join('') + '</tbody></table></div>';
+        h += `<p class="note">${L.updated.replace('{t}', new Date(d.updated).toLocaleString())}</p>`;
+        live.innerHTML = h;
+      }).catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>

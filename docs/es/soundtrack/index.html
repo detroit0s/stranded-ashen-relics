@@ -172,6 +172,22 @@ figure:hover, figure:focus-visible { transform: translateY(-3px); outline: none;
 .ufeat span { color: var(--body); font-size: 15px; }
 .ubtns { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
 @media (max-width: 860px) { .ufeat { grid-template-columns: 1fr 1fr; } }
+.ubtns.center { justify-content: center; }
+.dhero { position: relative; min-height: 82vh; min-height: 82svh; display: flex; align-items: center; text-align: center; overflow: hidden; background: #050a0c; }
+.dhero .poster, .dhero .bgv { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+.dhero::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+                background: radial-gradient(ellipse 70% 60% at 50% 45%, rgba(5,10,12,.45), rgba(5,10,12,.85) 75%), linear-gradient(transparent 60%, var(--bg)); }
+.dhero .wrap { position: relative; z-index: 2; width: 100%; padding: 80px 16px; }
+.dtitle { font: 400 clamp(44px, 9vw, 104px)/1 var(--px); letter-spacing: .06em; text-transform: uppercase; color: #cff4ee; margin: 0 0 18px;
+          text-shadow: 0 0 24px rgba(110,220,210,.55), 0 4px 0 #0b2a2c, 0 6px 18px #000; }
+.dhero .kicker { text-shadow: 0 1px 4px #000; }
+.dhero .tagline { max-width: 680px; margin: 0 auto 28px; color: #e2efec; font-size: 20px; text-shadow: 0 1px 6px #000; }
+.page-underneath h2, .page-underneath .gtext h3, .page-underneath .card b:first-child { color: #8fd8d0; }
+.page-underneath .region h3 { color: #8fd8d0; }
+.page-underneath .stat .n { color: #cff4ee; }
+.stats.dstats { grid-template-columns: repeat(6, 1fr); margin-top: 28px; }
+@media (max-width: 860px) { .stats.dstats { grid-template-columns: repeat(3, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .dhero .bgv { display: none; } }
 @media (max-width: 520px) { .ufeat { grid-template-columns: 1fr; } }
 .play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: none; border: 0; cursor: pointer;
         display: flex; flex-direction: column; align-items: center; gap: 22px; color: var(--ink); font: 400 16px/1 var(--px); letter-spacing: .08em; text-shadow: 0 2px 8px #000; }
@@ -354,7 +370,7 @@ dialog.lb .x { top: 18px; right: 18px; transform: none; } dialog.lb .pv { left: 
 <header class="top">
   <a class="brand" href="../../es/" aria-label="STRANDED: The Ashen Relics">STRANDED</a>
   <button class="burger" aria-expanded="false" aria-controls="links">☰ Menú</button>
-  <nav class="links" id="links" aria-label="STRANDED: The Ashen Relics"><a href="../../es/">Inicio</a><a href="../../es/news/">Noticias</a><a href="../../es/world/">Mundo</a><a href="../../es/soundtrack/" aria-current="page">Banda sonora</a><a href="../../es/beta/">Playtest</a><a href="../../es/press/">Prensa</a><a class="lang" href="../../soundtrack/" hreflang="en" lang="en">English</a></nav>
+  <nav class="links" id="links" aria-label="STRANDED: The Ashen Relics"><a href="../../es/">Inicio</a><a href="../../es/news/">Noticias</a><a href="../../es/world/">Mundo</a><a href="../../es/underneath/">El Subsuelo</a><a href="../../es/soundtrack/" aria-current="page">Banda sonora</a><a href="../../es/beta/">Playtest</a><a href="../../es/press/">Prensa</a><a class="lang" href="../../soundtrack/" hreflang="en" lang="en">English</a></nav>
   <a class="btn primary sm" href="../../es/#play">Descargar gratis</a>
 </header>
 <main id="main"><div class="wrap page-head"><h1>La banda sonora</h1><p class="lead">Toda la música del juego, de la pantalla de título al último despegue. Dale a play: suena en esta página.</p></div><div class="wrap" style="padding-bottom:50px"><ol class="tracks"><li class="track slab" data-src="../../assets/music/title.m4a" data-name="The Ashen Relics">
@@ -396,7 +412,7 @@ dialog.lb .x { top: 18px; right: 18px; transform: none; } dialog.lb .pv { left: 
   <span class="len">0:58</span></li></ol></div></main>
 <footer>
   <p>Un juego de <b>detroit0s</b>. Arte: los packs de <b>STRANDED</b> de <b>Penusbmic</b>.</p>
-  <nav><a href="https://detroit-0s.itch.io/stranded-the-ashen-relics">itch.io</a><a href="https://github.com/detroit0s/stranded-ashen-relics/releases">GitHub</a><a href="../../es/news/">Noticias</a><a href="../../es/world/">Mundo</a><a href="../../es/soundtrack/">Banda sonora</a><a href="../../es/beta/">Playtest</a><a href="../../es/press/">Prensa</a><a href="../../es/privacy/">Privacidad</a><a href="../../soundtrack/" lang="en">English</a></nav>
+  <nav><a href="https://detroit-0s.itch.io/stranded-the-ashen-relics">itch.io</a><a href="https://github.com/detroit0s/stranded-ashen-relics/releases">GitHub</a><a href="../../es/news/">Noticias</a><a href="../../es/world/">Mundo</a><a href="../../es/underneath/">El Subsuelo</a><a href="../../es/soundtrack/">Banda sonora</a><a href="../../es/beta/">Playtest</a><a href="../../es/press/">Prensa</a><a href="../../es/privacy/">Privacidad</a><a href="../../soundtrack/" lang="en">English</a></nav>
   <p class="copyright" style="margin-top:18px;font-size:12px;opacity:0.7;max-width:640px;margin-left:auto;margin-right:auto;line-height:1.5;">© 2026 detroit0s. Todos los derechos reservados. STRANDED: The Ashen Relics, su código, mundo, textos y música son propiedad de detroit0s y no pueden copiarse, extraerse ni reutilizarse. Los recursos artísticos siguen siendo propiedad de sus creadores.</p>
 </footer>
 <dialog class="lb" aria-label="Banda sonora">

@@ -172,6 +172,22 @@ figure:hover, figure:focus-visible { transform: translateY(-3px); outline: none;
 .ufeat span { color: var(--body); font-size: 15px; }
 .ubtns { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
 @media (max-width: 860px) { .ufeat { grid-template-columns: 1fr 1fr; } }
+.ubtns.center { justify-content: center; }
+.dhero { position: relative; min-height: 82vh; min-height: 82svh; display: flex; align-items: center; text-align: center; overflow: hidden; background: #050a0c; }
+.dhero .poster, .dhero .bgv { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+.dhero::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+                background: radial-gradient(ellipse 70% 60% at 50% 45%, rgba(5,10,12,.45), rgba(5,10,12,.85) 75%), linear-gradient(transparent 60%, var(--bg)); }
+.dhero .wrap { position: relative; z-index: 2; width: 100%; padding: 80px 16px; }
+.dtitle { font: 400 clamp(44px, 9vw, 104px)/1 var(--px); letter-spacing: .06em; text-transform: uppercase; color: #cff4ee; margin: 0 0 18px;
+          text-shadow: 0 0 24px rgba(110,220,210,.55), 0 4px 0 #0b2a2c, 0 6px 18px #000; }
+.dhero .kicker { text-shadow: 0 1px 4px #000; }
+.dhero .tagline { max-width: 680px; margin: 0 auto 28px; color: #e2efec; font-size: 20px; text-shadow: 0 1px 6px #000; }
+.page-underneath h2, .page-underneath .gtext h3, .page-underneath .card b:first-child { color: #8fd8d0; }
+.page-underneath .region h3 { color: #8fd8d0; }
+.page-underneath .stat .n { color: #cff4ee; }
+.stats.dstats { grid-template-columns: repeat(6, 1fr); margin-top: 28px; }
+@media (max-width: 860px) { .stats.dstats { grid-template-columns: repeat(3, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .dhero .bgv { display: none; } }
 @media (max-width: 520px) { .ufeat { grid-template-columns: 1fr; } }
 .play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: none; border: 0; cursor: pointer;
         display: flex; flex-direction: column; align-items: center; gap: 22px; color: var(--ink); font: 400 16px/1 var(--px); letter-spacing: .08em; text-shadow: 0 2px 8px #000; }
@@ -354,14 +370,14 @@ dialog.lb .x { top: 18px; right: 18px; transform: none; } dialog.lb .pv { left: 
 <header class="top">
   <a class="brand" href="../" aria-label="STRANDED: The Ashen Relics">STRANDED</a>
   <button class="burger" aria-expanded="false" aria-controls="links">☰ Menu</button>
-  <nav class="links" id="links" aria-label="STRANDED: The Ashen Relics"><a href="../">Home</a><a href="../news/">News</a><a href="../world/">World</a><a href="../soundtrack/">Soundtrack</a><a href="../beta/">Playtest</a><a href="../press/">Press</a><a class="lang" href="../es/privacy/" hreflang="es" lang="es">Español</a></nav>
+  <nav class="links" id="links" aria-label="STRANDED: The Ashen Relics"><a href="../">Home</a><a href="../news/">News</a><a href="../world/">World</a><a href="../underneath/">The Underneath</a><a href="../soundtrack/">Soundtrack</a><a href="../beta/">Playtest</a><a href="../press/">Press</a><a class="lang" href="../es/privacy/" hreflang="es" lang="es">Español</a></nav>
   <a class="btn primary sm" href="../#play">Download free</a>
 </header>
 <main id="main"><div class="wrap page-head"><h1>Privacy</h1><p class="lead">STRANDED has no accounts, no ads and no tracking. Here is everything the game sends over the internet, and how to turn it off.</p><p class="note">Last updated 29 November 2026.</p></div>
 <section class="reveal"><div class="wrap"><div class="privacy"><div class="slab pad"><h3>Play stats (only if you say yes)</h3><p>The first time you start the game, it asks whether it may share play stats with the developer. Nothing is sent before you answer, and nothing is sent if you say no.</p><p>If you say yes, the game sends: the game version, your kind of device (for example macOS or Android), your difficulty, where you are in the game, time played, health, relics, shards, upgrades, foes defeated, deaths, Guardian fights (won or lost, how long they took, health left) and the achievements you earn. Once, when you say yes, it also sends a summary of the journey so far (time played, falls and what you've done), so your earlier play counts too.</p><p>It never sends your name, an email, an account, your saves or anything you type. A random tester ID, made on your device, ties your stats together.</p><p>You can stop it any time in <b>Settings ▸ Share Play Stats</b>.</p></div><div class="slab pad"><h3>Updates and balance</h3><p>When the game starts, it asks the game's website, GitHub and the game's database whether a newer version is out, and fetches the current balance numbers. These requests send nothing about you or your game; like any web request, the servers see your IP address.</p><p>On itch.io and GitHub builds you can turn the update check off in <b>Settings ▸ Check for Updates</b>. On Steam, Steam handles updates.</p></div><div class="slab pad"><h3>Steam</h3><p>On Steam, achievements and cloud saves go through your Steam account and follow <a href="https://store.steampowered.com/privacy_agreement/">Valve's privacy policy</a>. The game itself doesn't see your Steam name or friends.</p></div><div class="slab pad"><h3>Where it's kept</h3><p>Play stats are stored with Supabase, a database host, for as long as the playtest needs them. Only the developer can read them. A public total (how many testers, hours played, Guardians beaten) is shown on the <a href="../beta/">playtest page</a>, never anything about one player.</p><p>Nothing is sold or shared with anyone else.</p></div><div class="slab pad"><h3>Delete your stats</h3><p>Find your tester ID in <b>Settings ▸ Share Play Stats</b>, then message <b>Detroit_0s</b> on <a href="https://detroit-0s.itch.io/stranded-the-ashen-relics">itch.io</a> with it, and every row with that ID will be deleted.</p></div><div class="slab pad"><h3>This website</h3><p>The website sets no cookies and has no analytics. It's hosted on GitHub Pages, which keeps the usual server logs. The trailer only loads YouTube when you press play.</p></div><div class="slab pad"><h3>Children</h3><p>The game doesn't ask for anyone's personal details, at any age.</p></div></div></div></section></main>
 <footer>
   <p>A game by <b>detroit0s</b>. Art: the <b>STRANDED</b> asset packs by <b>Penusbmic</b>.</p>
-  <nav><a href="https://detroit-0s.itch.io/stranded-the-ashen-relics">itch.io</a><a href="https://github.com/detroit0s/stranded-ashen-relics/releases">GitHub</a><a href="../news/">News</a><a href="../world/">World</a><a href="../soundtrack/">Soundtrack</a><a href="../beta/">Playtest</a><a href="../press/">Press</a><a href="../privacy/">Privacy</a><a href="../es/privacy/" lang="es">Español</a></nav>
+  <nav><a href="https://detroit-0s.itch.io/stranded-the-ashen-relics">itch.io</a><a href="https://github.com/detroit0s/stranded-ashen-relics/releases">GitHub</a><a href="../news/">News</a><a href="../world/">World</a><a href="../underneath/">The Underneath</a><a href="../soundtrack/">Soundtrack</a><a href="../beta/">Playtest</a><a href="../press/">Press</a><a href="../privacy/">Privacy</a><a href="../es/privacy/" lang="es">Español</a></nav>
   <p class="copyright" style="margin-top:18px;font-size:12px;opacity:0.7;max-width:640px;margin-left:auto;margin-right:auto;line-height:1.5;">© 2026 detroit0s. All rights reserved. STRANDED: The Ashen Relics, its code, world, writing and music are the property of detroit0s and may not be copied, extracted or reused. Art assets remain the property of their creators.</p>
 </footer>
 <dialog class="lb" aria-label="Privacy">
