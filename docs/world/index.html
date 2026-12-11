@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The world of Karush · STRANDED: The Ashen Relics</title>
-<meta name="description" content="The map of Karush, its ten regions, and the eight Relic Guardians.">
+<meta name="description" content="The map of Karush, its ten regions, the eight Relic Guardians, and the Underneath below.">
 <link rel="icon" href="../assets/icon.png" type="image/png">
 <link rel="apple-touch-icon" href="../assets/icon_180.png">
 <link rel="canonical" href="https://stranded.detroithomelab.me/world/">
@@ -12,7 +12,7 @@
 <link rel="alternate" hreflang="es" href="https://stranded.detroithomelab.me/es/world/">
 <link rel="preload" href="../assets/pixel.woff" as="font" type="font/woff" crossorigin>
 <meta property="og:title" content="The world of Karush · STRANDED: The Ashen Relics">
-<meta property="og:description" content="The map of Karush, its ten regions, and the eight Relic Guardians.">
+<meta property="og:description" content="The map of Karush, its ten regions, the eight Relic Guardians, and the Underneath below.">
 <meta property="og:image" content="https://stranded.detroithomelab.me/assets/share.png">
 <meta property="og:url" content="https://stranded.detroithomelab.me/world/">
 <meta name="twitter:card" content="summary_large_image">
@@ -224,6 +224,8 @@ button.pill[aria-pressed="true"] { border-color: var(--gold); color: var(--gold)
 .page-head { padding: 64px 16px 10px; }
 .page-head .lead { margin: 0; }
 .mapfig { padding: 6px; } .mapfig img { width: 100%; }
+.subh { font-size: 20px; color: var(--ink); margin: 34px 0 12px; }
+.under .region h3 { color: #8fd8d0; }
 .regions { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
 .region { padding: 16px 18px; } .region h3 { font-size: 16px; color: var(--gold); } .region p { margin: 0; color: var(--body); font-size: 15px; }
 .guardians { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
@@ -342,7 +344,7 @@ dialog.lb .x { top: 18px; right: 18px; transform: none; } dialog.lb .pv { left: 
   <nav class="links" id="links" aria-label="STRANDED: The Ashen Relics"><a href="../">Home</a><a href="../news/">News</a><a href="../world/" aria-current="page">World</a><a href="../soundtrack/">Soundtrack</a><a href="../beta/">Playtest</a><a href="../press/">Press</a><a class="lang" href="../es/world/" hreflang="es" lang="es">Español</a></nav>
   <a class="btn primary sm" href="../#play">Download free</a>
 </header>
-<main id="main"><div class="wrap page-head"><h1>The world of Karush</h1><p class="lead">The map of Karush, its ten regions, and the eight Relic Guardians.</p></div>
+<main id="main"><div class="wrap page-head"><h1>The world of Karush</h1><p class="lead">The map of Karush, its ten regions, the eight Relic Guardians, and the Underneath below.</p></div>
 <section class="reveal"><div class="wrap"><h2>Karush</h2><p class="tip">The whole map, as you'll have it once every corner is walked. Click to see it large.</p>
   <div class="mapwrap">
   <div class="mapbar"><div class="flts"><label class="flt flt-dungeon"><input type="checkbox" checked data-kind="dungeon"> <i></i>Dungeons</label><label class="flt flt-echo"><input type="checkbox" checked data-kind="echo"> <i></i>Echo Rifts</label><label class="flt flt-waystone"><input type="checkbox" checked data-kind="waystone"> <i></i>Waystones</label><label class="flt flt-camp"><input type="checkbox" checked data-kind="camp"> <i></i>The crash camp</label><label class="flt flt-sword"><input type="checkbox" checked data-kind="sword"> <i></i>The Gigantic Sword</label></div>
@@ -392,6 +394,42 @@ dialog.lb .x { top: 18px; right: 18px; transform: none; } dialog.lb .pv { left: 
   <div class="media" data-clip="../assets/clips/unmade.mp4"><img src="../assets/thumb_unmade.jpg" alt="" loading="lazy" width="960" height="540"></div>
   <button class="btn ghost sm reveal-btn">Story spoiler · Reveal</button>
   <div class="gtext"><span class="num">✦</span><h3>THE UNMADE</h3><p class="where">Dungeon: The Rift Heart</p><p>What the Guardians were made from: a hunger the Dustborn could not kill, so they folded it beneath the Sword and locked it with seven gods. It wore their shapes because it had none of its own.</p></div>
+</article></div></div></section>
+<section id="underneath" class="reveal under"><div class="wrap"><h2>The Underneath</h2><p class="lead" style="margin-top:-8px">Below Haven, a hatch opens onto a cave twice the size of Karush: six regions, each one deeper and darker than the last. The Halcyon fell into it forty years ago. Its ship-drone is still down there, and so is what's left of its crew.</p>
+  <h3 class="subh">Six regions below</h3><div class="regions"><div class="region slab"><h3>THE HALCYON&#x27;S WAKE</h3><p>Where the first ship went down, and where its drone lies waiting to be woken.</p></div><div class="region slab"><h3>THE HOLLOW WARRENS</h3><p>Tunnelled out by things that never saw the sun.</p></div><div class="region slab"><h3>THE DROWNED GALLERIES</h3><p>The sea found a way in, long ago.</p></div><div class="region slab"><h3>THE SUNDER</h3><p>The floor of the world, cracked through.</p></div><div class="region slab"><h3>THE GLOWFIELDS</h3><p>Pale light that is not light, and is not kind.</p></div><div class="region slab"><h3>THE EMBER DEEP</h3><p>The deep kept one fire burning.</p></div></div>
+  <h3 class="subh">The four lords of the deep</h3><p class="tip">Each waits in an arena of its own, inside a ring of light that closes round you when the fight begins and opens into the whole floor of it.</p><div class="guardians"><article id="l-lord_warden" class="guardian slab" data-full="../assets/shot_lord_warden.png" data-cap="THE FIRST WARDEN" aria-label="THE FIRST WARDEN">
+  <div class="media"><img src="../assets/thumb_lord_warden.jpg" alt="THE FIRST WARDEN" loading="lazy" width="960" height="540"></div>
+  <button class="btn ghost sm reveal-btn">Story spoiler · Reveal</button>
+  <div class="gtext"><span class="num">✦</span><h3>THE FIRST WARDEN</h3><p class="where">Region: The Hollow Warrens</p><p>It watched the dark before there was a Karush. Bring it down and it leaves you the Deeplight, a flare that stuns whatever it touches and opens the dark seals.</p></div>
+</article><article id="l-lord_colossus" class="guardian slab" data-full="../assets/shot_lord_colossus.png" data-cap="THE DROWNED COLOSSUS" aria-label="THE DROWNED COLOSSUS">
+  <div class="media"><img src="../assets/thumb_lord_colossus.jpg" alt="THE DROWNED COLOSSUS" loading="lazy" width="960" height="540"></div>
+  <button class="btn ghost sm reveal-btn">Story spoiler · Reveal</button>
+  <div class="gtext"><span class="num">✦</span><h3>THE DROWNED COLOSSUS</h3><p class="where">Region: The Drowned Galleries</p><p>It walked in with the water and never walked back out. Bait its charge into the ring, and it stands there dazed.</p></div>
+</article><article id="l-lord_summoner" class="guardian slab" data-full="../assets/shot_lord_summoner.png" data-cap="THE BONE SUMMONER" aria-label="THE BONE SUMMONER">
+  <div class="media"><img src="../assets/thumb_lord_summoner.jpg" alt="THE BONE SUMMONER" loading="lazy" width="960" height="540"></div>
+  <button class="btn ghost sm reveal-btn">Story spoiler · Reveal</button>
+  <div class="gtext"><span class="num">✦</span><h3>THE BONE SUMMONER</h3><p class="where">Region: The Sunder</p><p>It calls the Sunder&#x27;s dead back onto their feet, and they come.</p></div>
+</article><article id="l-lord_flames" class="guardian slab" data-full="../assets/shot_lord_flames.png" data-cap="THE LORD OF FLAMES" aria-label="THE LORD OF FLAMES">
+  <div class="media"><img src="../assets/thumb_lord_flames.jpg" alt="THE LORD OF FLAMES" loading="lazy" width="960" height="540"></div>
+  <button class="btn ghost sm reveal-btn">Story spoiler · Reveal</button>
+  <div class="gtext"><span class="num">✦</span><h3>THE LORD OF FLAMES</h3><p class="where">Region: The Ember Deep</p><p>The one fire the deep kept burning, with a chain and a spear. He leaves behind Umbra, a bolt of the dark that finds its mark.</p></div>
+</article></div>
+  <h3 class="subh">Who keeps the watch</h3><div class="guardians"><article id="d-deep_camp" class="guardian slab" data-full="../assets/shot_deep_camp.png" data-cap="THE HALCYON&#x27;S LOST" aria-label="THE HALCYON&#x27;S LOST">
+  <div class="media"><img src="../assets/thumb_deep_camp.jpg" alt="THE HALCYON&#x27;S LOST" loading="lazy" width="960" height="540"></div>
+  <button class="btn ghost sm reveal-btn">Story spoiler · Reveal</button>
+  <div class="gtext"><span class="num">✦</span><h3>THE HALCYON&#x27;S LOST</h3><p class="where">Their fires, all through the deep</p><p>Five of the Halcyon&#x27;s crew still keep fires in the dark, and the rest lie where they fell, with something left to find. The ship-drone was theirs: it runs to them at their fires, and lies down beside the ones who didn&#x27;t make it.</p></div>
+</article><article id="d-sen" class="guardian slab" data-full="../assets/shot_sen.png" data-cap="THE GLITCHED BLADE" aria-label="THE GLITCHED BLADE">
+  <div class="media"><img src="../assets/thumb_sen.jpg" alt="THE GLITCHED BLADE" loading="lazy" width="960" height="540"></div>
+  <button class="btn ghost sm reveal-btn">Story spoiler · Reveal</button>
+  <div class="gtext"><span class="num">✦</span><h3>THE GLITCHED BLADE</h3><p class="where">The Glowfields</p><p>Sen, the Halcyon&#x27;s swordsman, went out into the pale fields to look for the rest of them, and didn&#x27;t come back. He still keeps his watch there. Beat him, and bring him home.</p></div>
+</article><article id="d-coliseum" class="guardian slab" data-full="../assets/shot_coliseum.png" data-cap="THE COLISEUM OF THE DEAD" aria-label="THE COLISEUM OF THE DEAD">
+  <div class="media"><img src="../assets/thumb_coliseum.jpg" alt="THE COLISEUM OF THE DEAD" loading="lazy" width="960" height="540"></div>
+  <button class="btn ghost sm reveal-btn">Story spoiler · Reveal</button>
+  <div class="gtext"><span class="num">✦</span><h3>THE COLISEUM OF THE DEAD</h3><p class="where">The top of the Underneath</p><p>Once the Unmade has fallen, a road leads up to an arena where the dead watch from the stands: the Trials, the Procession of every Guardian again, the Endless Dark, and the ninth blade, Requiem.</p></div>
+</article><article id="d-king" class="guardian slab spoiler" data-full="../assets/shot_king.png" data-cap="THE KING OF THE UNDERWORLD" aria-label="Story spoiler">
+  <div class="media"><img src="../assets/thumb_king.jpg" alt="" loading="lazy" width="960" height="540"></div>
+  <button class="btn ghost sm reveal-btn">Story spoiler · Reveal</button>
+  <div class="gtext"><span class="num">✦</span><h3>THE KING OF THE UNDERWORLD</h3><p class="where">The throne at the bottom of the fissure</p><p>Bring down the four lords and bring Sen home, and a fissure of pale light tears across the deep, down to a throne. His lords come back for you, then he does, with a crown and a spear. A king never bends.</p></div>
 </article></div></div></section>
 </main>
 <footer>
