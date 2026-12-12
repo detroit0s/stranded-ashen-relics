@@ -37,6 +37,15 @@
   .filters { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
   .ach { display:inline-block; width:26px; height:26px; margin:1px; border-radius:3px; image-rendering:pixelated; vertical-align:middle; }
   .ach.big { width:34px; height:34px; }
+  .guides { display:grid; grid-template-columns: 230px 1fr; gap:14px; align-items:start; }
+  .glist button { display:block; width:100%; text-align:left; margin:0 0 6px; }
+  .glist button.on { border-color:var(--gold); color:var(--gold); }
+  .gdoc { line-height:1.6; max-width:860px; }
+  .gdoc h1 { font-size:20px; color:var(--gold); margin:0 0 8px; } .gdoc h2 { font-size:15px; color:var(--gold); margin:22px 0 6px; letter-spacing:.04em; }
+  .gdoc h3 { font-size:14px; margin:16px 0 4px; } .gdoc table td, .gdoc table th { white-space:normal; vertical-align:top; }
+  .gdoc blockquote { margin:10px 0; padding:6px 12px; border-left:3px solid var(--gold); color:var(--dim); }
+  .gdoc code { background:#2a1f1b; padding:1px 5px; border-radius:4px; } .gdoc hr { border:0; border-top:1px solid var(--line); margin:18px 0; }
+  @media (max-width: 760px) { .guides { grid-template-columns: 1fr; } }
   .tabs { display:flex; gap:6px; } .tabs button[aria-selected="true"] { background:var(--gold); color:#1a120f; border-color:var(--gold); font-weight:700; }
   .row { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; margin:8px 0; }
   .row label { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--dim); }
@@ -55,7 +64,7 @@
 <body>
 <header>
   <h1>STRANDED · BETA STATS</h1>
-  <nav class="tabs" id="tabs" hidden><button data-tab="app" aria-selected="true">Stats</button><button data-tab="rel" aria-selected="false">Releases &amp; tuning</button></nav>
+  <nav class="tabs" id="tabs" hidden><button data-tab="app" aria-selected="true">Stats</button><button data-tab="rel" aria-selected="false">Releases &amp; tuning</button><button data-tab="guides" aria-selected="false">Guides</button></nav>
   <span id="who" class="note"></span>
   <button id="refresh" hidden>Refresh</button>
   <button id="logout" hidden>Sign out</button>
@@ -151,6 +160,19 @@
       <table id="tunings"></table>
     </section>
   </div>
+  <section id="guides" hidden>
+    <div class="card">
+      <h2>Guides</h2>
+      <p class="note">Only you can read these: they live in Supabase (<code>admin_guides</code>), readable only once signed in, and are never in this page's HTML.
+      Update them from <code>Marketing/Guides/</code> with <code>Tools/Beta/make_guides_sql.py</code>, or upload the .md files here.</p>
+      <label class="note">Upload .md files (replaces guides with the same name) <input id="gUpload" type="file" accept=".md,text/markdown" multiple></label>
+      <span id="gMsg" class="msg"></span>
+    </div>
+    <div class="guides">
+      <div class="card glist" id="gList"></div>
+      <article class="card gdoc" id="gDoc"><p class="dim">Pick a guide.</p></article>
+    </div>
+  </section>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -423,10 +445,85 @@ const TUNING = {"EnemyHp": {"def": [1.0, 1.4, 1.9, 2.3], "min": 0.2, "max": 10.0
 const REPO = "detroit0s/stranded-ashen-relics";
 let releases = [], tunings = [], dlc = [];
 
+// ---------------------------------------------------------------- guides (admin only: Tools/Beta/guides.sql)
+let guides = [], guideOn = null;
+const gEsc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+function inlineMd(t) {
+  return gEsc(t).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/(^|[^*])\*([^*\s][^*]*)\*/g, "$1<i>$2</i>");
+}
+// a small Markdown: headings, rules, quotes, tables, lists, paragraphs (everything escaped first)
+function md(src) {
+  const L = src.replace(/\r/g, "").split("\n"), out = [];
+  let i = 0;
+  const cells = l => l.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(c => c.trim());
+  while (i < L.length) {
+    const l = L[i];
+    if (!l.trim()) { i++; continue; }
+    let m;
+    if ((m = l.match(/^(#{1,3})\s+(.*)$/))) { out.push(`<h${m[1].length}>${inlineMd(m[2])}</h${m[1].length}>`); i++; continue; }
+    if (/^\s*(---|\*\*\*)\s*$/.test(l)) { out.push("<hr>"); i++; continue; }
+    if (/^\s*>/.test(l)) { const q = []; while (i < L.length && /^\s*>/.test(L[i])) q.push(L[i++].replace(/^\s*>\s?/, "")); out.push(`<blockquote>${md(q.join("\n"))}</blockquote>`); continue; }
+    if (/^\s*\|/.test(l) && i + 1 < L.length && /^\s*\|?\s*:?-{2,}/.test(L[i + 1])) {
+      const head = cells(l); i += 2; const body = [];
+      while (i < L.length && /^\s*\|/.test(L[i])) body.push(cells(L[i++]));
+      out.push(`<table><thead><tr>${head.map(c => `<th>${inlineMd(c)}</th>`).join("")}</tr></thead><tbody>${body.map(r => `<tr>${r.map(c => `<td>${inlineMd(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`);
+      continue;
+    }
+    if (/^\s*([-*]|\d+\.)\s+/.test(l)) {
+      const ordered = /^\s*\d+\./.test(l), items = [], start = ordered ? parseInt(l.trim(), 10) : 1;
+      while (i < L.length && (/^\s*([-*]|\d+\.)\s+/.test(L[i]) || (/^\s{2,}\S/.test(L[i]) && items.length))) {
+        if (/^\s*([-*]|\d+\.)\s+/.test(L[i]) && !/^\s{3,}/.test(L[i])) items.push(L[i].replace(/^\s*([-*]|\d+\.)\s+/, ""));
+        else items[items.length - 1] += "\n" + L[i].replace(/^\s{2,}/, "");
+        i++;
+      }
+      out.push(`<${ordered ? `ol start="${start}"` : "ul"}>${items.map(t => `<li>${t.includes("\n") ? md(t) : inlineMd(t)}</li>`).join("")}</${ordered ? "ol" : "ul"}>`);
+      continue;
+    }
+    const p = [];
+    while (i < L.length && L[i].trim() && !/^(#{1,3}\s|\s*>|\s*\||\s*([-*]|\d+\.)\s|\s*---\s*$)/.test(L[i])) p.push(L[i++]);
+    if (!p.length) p.push(L[i++]);
+    out.push(`<p>${inlineMd(p.join(" "))}</p>`);
+  }
+  return out.join("\n");
+}
+async function loadGuides(keep) {
+  const { data, error } = await db.from("admin_guides").select("id,title,sort,body,updated_at").order("sort");
+  if (error) { $("gList").innerHTML = ""; $("gDoc").innerHTML = `<p class="bad">Couldn't read the guides: ${gEsc(error.message)}</p><p class="note">Run <code>Tools/Beta/guides.sql</code> once in Supabase's SQL Editor, then <code>Tools/Beta/guides_data.sql</code>.</p>`; return; }
+  guides = data || [];
+  if (!guides.length) { $("gList").innerHTML = '<p class="dim">No guides yet.</p>'; $("gDoc").innerHTML = '<p class="note">Run <code>Tools/Beta/guides_data.sql</code> in Supabase, or upload the .md files above.</p>'; return; }
+  const pick = keep && guides.some(g => g.id === keep) ? keep : (guideOn && guides.some(g => g.id === guideOn) ? guideOn : guides[0].id);
+  $("gList").innerHTML = guides.map(g => `<button data-g="${gEsc(g.id)}">${gEsc(g.title)}</button>`).join("");
+  $("gList").querySelectorAll("button").forEach(b => b.onclick = () => showGuide(b.dataset.g));
+  showGuide(pick);
+}
+function showGuide(id) {
+  const g = guides.find(x => x.id === id); if (!g) return;
+  guideOn = id;
+  $("gList").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.g === id));
+  $("gDoc").innerHTML = md(g.body) + `<p class="note">Updated ${gEsc(new Date(g.updated_at).toLocaleString())}</p>`;
+}
+async function uploadGuides(files) {
+  let ok = 0, last = null;
+  for (const f of files) {
+    const body = await f.text();
+    const id = f.name.replace(/\.md$/i, "").toLowerCase().replace(/[^a-z0-9_]/g, "_");
+    const h = (body.split("\n").find(l => l.startsWith("# ")) || "# " + id).replace(/^#\s*(STRANDED: The Ashen Relics\s*[—-]\s*)?/, "").trim();
+    const title = h.charAt(0).toUpperCase() + h.slice(1);
+    const old = guides.find(g => g.id === id);
+    const { error } = await db.from("admin_guides").upsert({ id, title, body, sort: old ? old.sort : 100 + ok, updated_at: new Date().toISOString() });
+    if (error) { msg("gMsg", `${f.name}: ${error.message}`, false); return; }
+    ok++; last = id;
+  }
+  msg("gMsg", `${ok} guide${ok === 1 ? "" : "s"} uploaded.`, true);
+  $("gUpload").value = "";
+  loadGuides(last);
+}
+
 function setTab(t) {
-  ["app", "rel"].forEach(id => $(id).hidden = id !== t);
+  ["app", "rel", "guides"].forEach(id => $(id).hidden = id !== t);
   document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t));
   if (t === "rel") loadRel();
+  if (t === "guides") loadGuides();
 }
 
 function renderVersions() {
@@ -633,7 +730,7 @@ async function resetTuning() {
 
 async function show() {
   const { data: { session } } = await db.auth.getSession();
-  $("login").hidden = !!session; $("app").hidden = !session; $("rel").hidden = true; $("tabs").hidden = $("refresh").hidden = $("logout").hidden = !session;
+  $("login").hidden = !!session; $("app").hidden = !session; $("rel").hidden = true; $("guides").hidden = true; guides = []; $("gList").innerHTML = ""; $("gDoc").innerHTML = ""; $("tabs").hidden = $("refresh").hidden = $("logout").hidden = !session;
   $("who").textContent = session ? session.user.email : "";
   if (session) load();
 }
@@ -647,11 +744,12 @@ else {
     if (error) $("err").textContent = error.message; else { $("password").value = ""; show(); }
   };
   $("logout").onclick = async () => { await db.auth.signOut(); rows = []; show(); };
-  $("refresh").onclick = () => { load(); if (!$("rel").hidden) loadRel(); };
+  $("refresh").onclick = () => { load(); if (!$("rel").hidden) loadRel(); if (!$("guides").hidden) loadGuides(); };
   ["fDiff", "fVer", "fTester"].forEach(id => $(id).onchange = render);
   document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => setTab(b.dataset.tab));
   $("rFill").onclick = fillFromGitHub; $("rDraft").onclick = () => saveRelease(false); $("rLive").onclick = () => saveRelease(true);
   $("tSave").onclick = saveTuning; $("tReset").onclick = resetTuning;
+  $("gUpload").onchange = e => { if (e.target.files.length) uploadGuides([...e.target.files]); };
   document.querySelectorAll("#tStores button").forEach(b => b.onclick = () => pickStore(b.dataset.store));
   show();
 }
