@@ -186,6 +186,13 @@ figure:hover, figure:focus-visible { transform: translateY(-3px); outline: none;
 .page-underneath .region h3 { color: #8fd8d0; }
 .page-underneath .stat .n { color: #cff4ee; }
 .stats.dstats { grid-template-columns: repeat(6, 1fr); margin-top: 28px; }
+.page-vaults h2, .page-vaults .card b:first-child { color: #eaa48c; }
+.page-vaults .stat .n { color: #f6dccf; }
+.page-vaults .dhero { background: #0c0506; }
+.page-vaults .dtitle { color: #f6dccf; text-shadow: 0 0 24px rgba(220,80,70,.55), 0 4px 0 #2c0b0d, 0 6px 18px #000; }
+.page-vaults .card i { display: block; font-style: normal; color: var(--muted, #b9a99a); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; margin: 2px 0 6px; }
+.stats.vstats { grid-template-columns: repeat(5, 1fr); margin-top: 28px; }
+@media (max-width: 860px) { .stats.vstats { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 860px) { .stats.dstats { grid-template-columns: repeat(3, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .dhero .bgv { display: none; } }
 @media (max-width: 520px) { .ufeat { grid-template-columns: 1fr; } }
@@ -370,7 +377,7 @@ dialog.lb .x { top: 18px; right: 18px; transform: none; } dialog.lb .pv { left: 
 <header class="top">
   <a class="brand" href="../es/" aria-label="STRANDED: The Ashen Relics">STRANDED</a>
   <button class="burger" aria-expanded="false" aria-controls="links">☰ Menú</button>
-  <nav class="links" id="links" aria-label="STRANDED: The Ashen Relics"><a href="../es/" aria-current="page">Inicio</a><a href="../es/news/">Noticias</a><a href="../es/world/">Mundo</a><a href="../es/underneath/">El Subsuelo</a><a href="../es/soundtrack/">Banda sonora</a><a href="../es/beta/">Playtest</a><a href="../es/press/">Prensa</a><a class="lang" href="../" hreflang="en" lang="en">English</a></nav>
+  <nav class="links" id="links" aria-label="STRANDED: The Ashen Relics"><a href="../es/" aria-current="page">Inicio</a><a href="../es/news/">Noticias</a><a href="../es/world/">Mundo</a><a href="../es/underneath/">El Subsuelo</a><a href="../es/vaults/">Las Cinco Cámaras</a><a href="../es/soundtrack/">Banda sonora</a><a href="../es/beta/">Playtest</a><a class="lang" href="../" hreflang="en" lang="en">English</a></nav>
   <a class="btn primary sm" href="../es/#play">Descargar gratis</a>
 </header>
 <div class="sky" aria-hidden="true"></div>
@@ -507,7 +514,7 @@ dialog.lb .x { top: 18px; right: 18px; transform: none; } dialog.lb .pv { left: 
 <audio id="music" src="../assets/title.m4a" loop preload="none"></audio>
 <footer>
   <p>Un juego de <b>detroit0s</b>. Arte: los packs de <b>STRANDED</b> de <b>Penusbmic</b>.</p>
-  <nav><a href="https://detroit-0s.itch.io/stranded-the-ashen-relics">itch.io</a><a href="https://github.com/detroit0s/stranded-ashen-relics/releases">GitHub</a><a href="../es/news/">Noticias</a><a href="../es/world/">Mundo</a><a href="../es/underneath/">El Subsuelo</a><a href="../es/soundtrack/">Banda sonora</a><a href="../es/beta/">Playtest</a><a href="../es/press/">Prensa</a><a href="../es/privacy/">Privacidad</a><a href="../" lang="en">English</a></nav>
+  <nav><a href="https://detroit-0s.itch.io/stranded-the-ashen-relics">itch.io</a><a href="https://github.com/detroit0s/stranded-ashen-relics/releases">GitHub</a><a href="../es/news/">Noticias</a><a href="../es/world/">Mundo</a><a href="../es/underneath/">El Subsuelo</a><a href="../es/vaults/">Las Cinco Cámaras</a><a href="../es/soundtrack/">Banda sonora</a><a href="../es/beta/">Playtest</a><a href="../es/press/">Prensa</a><a href="../es/privacy/">Privacidad</a><a href="../" lang="en">English</a></nav>
   <p class="copyright" style="margin-top:18px;font-size:12px;opacity:0.7;max-width:640px;margin-left:auto;margin-right:auto;line-height:1.5;">© 2026 detroit0s. Todos los derechos reservados. STRANDED: The Ashen Relics, su código, mundo, textos y música son propiedad de detroit0s y no pueden copiarse, extraerse ni reutilizarse. Los recursos artísticos siguen siendo propiedad de sus creadores.</p>
 </footer>
 <dialog class="lb" aria-label="STRANDED: The Ashen Relics">

@@ -186,6 +186,13 @@ figure:hover, figure:focus-visible { transform: translateY(-3px); outline: none;
 .page-underneath .region h3 { color: #8fd8d0; }
 .page-underneath .stat .n { color: #cff4ee; }
 .stats.dstats { grid-template-columns: repeat(6, 1fr); margin-top: 28px; }
+.page-vaults h2, .page-vaults .card b:first-child { color: #eaa48c; }
+.page-vaults .stat .n { color: #f6dccf; }
+.page-vaults .dhero { background: #0c0506; }
+.page-vaults .dtitle { color: #f6dccf; text-shadow: 0 0 24px rgba(220,80,70,.55), 0 4px 0 #2c0b0d, 0 6px 18px #000; }
+.page-vaults .card i { display: block; font-style: normal; color: var(--muted, #b9a99a); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; margin: 2px 0 6px; }
+.stats.vstats { grid-template-columns: repeat(5, 1fr); margin-top: 28px; }
+@media (max-width: 860px) { .stats.vstats { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 860px) { .stats.dstats { grid-template-columns: repeat(3, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .dhero .bgv { display: none; } }
 @media (max-width: 520px) { .ufeat { grid-template-columns: 1fr; } }
@@ -370,7 +377,7 @@ dialog.lb .x { top: 18px; right: 18px; transform: none; } dialog.lb .pv { left: 
 <header class="top">
   <a class="brand" href="../" aria-label="STRANDED: The Ashen Relics">STRANDED</a>
   <button class="burger" aria-expanded="false" aria-controls="links">☰ Menu</button>
-  <nav class="links" id="links" aria-label="STRANDED: The Ashen Relics"><a href="../">Home</a><a href="../news/">News</a><a href="../world/">World</a><a href="../underneath/" aria-current="page">The Underneath</a><a href="../soundtrack/">Soundtrack</a><a href="../beta/">Playtest</a><a href="../press/">Press</a><a class="lang" href="../es/underneath/" hreflang="es" lang="es">Español</a></nav>
+  <nav class="links" id="links" aria-label="STRANDED: The Ashen Relics"><a href="../">Home</a><a href="../news/">News</a><a href="../world/">World</a><a href="../underneath/" aria-current="page">The Underneath</a><a href="../vaults/">The Five Vaults</a><a href="../soundtrack/">Soundtrack</a><a href="../beta/">Playtest</a><a class="lang" href="../es/underneath/" hreflang="es" lang="es">Español</a></nav>
   <a class="btn primary sm" href="../#play">Download free</a>
 </header>
 <main id="main">
@@ -415,7 +422,7 @@ dialog.lb .x { top: 18px; right: 18px; transform: none; } dialog.lb .pv { left: 
   <button class="btn ghost sm reveal-btn">Story spoiler · Reveal</button>
   <div class="gtext"><span class="num">✦</span><h3>THE LORD OF FLAMES</h3><p class="where">Region: The Ember Deep</p><p>The one fire the deep kept burning, with a chain and a spear. He leaves behind Umbra, a bolt of the dark that finds its mark.</p></div>
 </article></div></div></section>
-<section class="reveal" id="vaults"><div class="wrap"><h2>The Five Vaults</h2><p class="lead" style="margin-top:-8px">Five doors in the deep open on five sealed worlds. Find the three seals in each and live by its one rule (blood that rises and falls, webs only fire can take, gold whose keepers wake, halls that flood, dead that get up behind you). At the bottom waits a lord that falls once and rises again with all its life. Each leaves a heart, its own blade and a new power.</p><div class="guardians"><article id="v-vlord_blood" class="guardian slab has-clip" data-full="../assets/shot_vlord_blood.png" data-cap="THE BLOOD KING" aria-label="THE BLOOD KING">
+<section class="reveal" id="vaults"><div class="wrap"><h2>The Five Vaults</h2><p class="lead" style="margin-top:-8px">Five doors in the deep open on five sealed worlds. Find the three seals in each and live by its one rule (blood that rises and falls, webs only fire can take, gold whose keepers wake, halls that flood, dead that get up behind you). At the bottom waits a lord that falls once and rises again with all its life. Each leaves a heart, its own blade and a new power. <a href="../vaults/">▶ Watch the trailer →</a></p><div class="guardians"><article id="v-vlord_blood" class="guardian slab has-clip" data-full="../assets/shot_vlord_blood.png" data-cap="THE BLOOD KING" aria-label="THE BLOOD KING">
   <div class="media" data-clip="../assets/clips/vlord_blood.mp4"><img src="../assets/thumb_vlord_blood.jpg" alt="THE BLOOD KING" loading="lazy" width="960" height="540"></div>
   <button class="btn ghost sm reveal-btn">Story spoiler · Reveal</button>
   <div class="gtext"><span class="num">✦</span><h3>THE BLOOD KING</h3><p class="where">THE BLOOD HALL · The Ember Deep</p><p>He swore an oath in blood, and kept it. Halfway through he opens his own veins and the floor runs red. Bring him down and the oath holds: he rises out of his own blood with all his life. He leaves Crimson Oath and HEART SLAM.</p></div>
@@ -468,7 +475,7 @@ dialog.lb .x { top: 18px; right: 18px; transform: none; } dialog.lb .pv { left: 
 </main>
 <footer>
   <p>A game by <b>detroit0s</b>. Art: the <b>STRANDED</b> asset packs by <b>Penusbmic</b>.</p>
-  <nav><a href="https://detroit-0s.itch.io/stranded-the-ashen-relics">itch.io</a><a href="https://github.com/detroit0s/stranded-ashen-relics/releases">GitHub</a><a href="../news/">News</a><a href="../world/">World</a><a href="../underneath/">The Underneath</a><a href="../soundtrack/">Soundtrack</a><a href="../beta/">Playtest</a><a href="../press/">Press</a><a href="../privacy/">Privacy</a><a href="../es/underneath/" lang="es">Español</a></nav>
+  <nav><a href="https://detroit-0s.itch.io/stranded-the-ashen-relics">itch.io</a><a href="https://github.com/detroit0s/stranded-ashen-relics/releases">GitHub</a><a href="../news/">News</a><a href="../world/">World</a><a href="../underneath/">The Underneath</a><a href="../vaults/">The Five Vaults</a><a href="../soundtrack/">Soundtrack</a><a href="../beta/">Playtest</a><a href="../press/">Press</a><a href="../privacy/">Privacy</a><a href="../es/underneath/" lang="es">Español</a></nav>
   <p class="copyright" style="margin-top:18px;font-size:12px;opacity:0.7;max-width:640px;margin-left:auto;margin-right:auto;line-height:1.5;">© 2026 detroit0s. All rights reserved. STRANDED: The Ashen Relics, its code, world, writing and music are the property of detroit0s and may not be copied, extracted or reused. Art assets remain the property of their creators.</p>
 </footer>
 <dialog class="lb" aria-label="The Underneath">
