@@ -641,6 +641,14 @@ dialog.lb .x { top: 18px; right: 18px; transform: none; } dialog.lb .pv { left: 
     });
   }
 
+  // ================================================================ the trailers on the other pages (the Underneath, the Five Vaults)
+  if (!document.body.classList.contains('home')) $$('.player[data-video]').forEach(player => player.addEventListener('click', () => {
+    if (player.querySelector('video')) return;
+    const vd = document.createElement('video');
+    vd.src = player.dataset.video; vd.controls = true; vd.autoplay = true; vd.playsInline = true; vd.title = player.dataset.title;
+    player.appendChild(vd); vd.play().catch(() => {}); player.querySelector('.play')?.remove(); player.style.cursor = 'default';
+  }));
+
   // ================================================================ the soundtrack: one player for the list
   const items = $$('.track');
   if (items.length) {
