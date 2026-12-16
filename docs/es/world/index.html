@@ -192,6 +192,11 @@ figure:hover, figure:focus-visible { transform: translateY(-3px); outline: none;
 .page-vaults .dtitle { color: #f6dccf; text-shadow: 0 0 24px rgba(220,80,70,.55), 0 4px 0 #2c0b0d, 0 6px 18px #000; }
 .page-vaults .card i { display: block; font-style: normal; color: var(--muted, #b9a99a); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; margin: 2px 0 6px; }
 .stats.vstats { grid-template-columns: repeat(5, 1fr); margin-top: 28px; }
+.trailers2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.trailers2 .play .gem { width: 60px; height: 60px; }
+.tcap { margin: 10px 2px 0; color: var(--body); font-size: 15px; }
+.tcap b { display: block; color: #8fd8d0; font: 400 17px/1.3 var(--px); letter-spacing: .03em; margin-bottom: 4px; }
+@media (max-width: 760px) { .trailers2 { grid-template-columns: 1fr; } }
 @media (max-width: 860px) { .stats.vstats { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 860px) { .stats.dstats { grid-template-columns: repeat(3, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .dhero .bgv { display: none; } }
@@ -472,20 +477,20 @@ dialog.lb .x { top: 18px; right: 18px; transform: none; } dialog.lb .pv { left: 
   <button class="btn ghost sm reveal-btn">Spoiler de la historia · Mostrar</button>
   <div class="gtext"><span class="num">✦</span><h3>THE BONE REAPER</h3><p class="where">THE OSSUARY · The Glowfields</p><p>Todos los muertos de lo profundo acaban llegando a él. Sus dos grandes manos golpean y barren, caen pilares de luz donde estás, y los muertos se levantan por todo el Osario. Su puerta solo se abre cuando han caído los otros cuatro. Deja Reaper&#x27;s Due y REAPER&#x27;S ORB.</p></div>
 </article></div>
-  <h3 class="subh">Quién hace la guardia</h3><div class="guardians"><article id="d-deep_camp" class="guardian slab" data-full="../../assets/shot_deep_camp.png" data-cap="THE HALCYON&#x27;S LOST" aria-label="THE HALCYON&#x27;S LOST">
-  <div class="media"><img src="../../assets/thumb_deep_camp.jpg" alt="THE HALCYON&#x27;S LOST" loading="lazy" width="960" height="540"></div>
+  <h3 class="subh">Quién hace la guardia</h3><div class="guardians"><article id="d-deep_camp" class="guardian slab has-clip" data-full="../../assets/shot_deep_camp.png" data-cap="THE HALCYON&#x27;S LOST" aria-label="THE HALCYON&#x27;S LOST">
+  <div class="media" data-clip="../../assets/clips/deep_camp.mp4"><img src="../../assets/thumb_deep_camp.jpg" alt="THE HALCYON&#x27;S LOST" loading="lazy" width="960" height="540"></div>
   <button class="btn ghost sm reveal-btn">Spoiler de la historia · Mostrar</button>
   <div class="gtext"><span class="num">✦</span><h3>THE HALCYON&#x27;S LOST</h3><p class="where">Their fires, all through the deep</p><p>Cinco tripulantes de la Halcyon aún mantienen fuegos en la oscuridad, y el resto yace donde cayó, con algo que encontrar. El dron era suyo: corre hacia ellos junto a sus fuegos, y se tumba al lado de los que no lo lograron.</p></div>
-</article><article id="d-sen" class="guardian slab" data-full="../../assets/shot_sen.png" data-cap="THE GLITCHED BLADE" aria-label="THE GLITCHED BLADE">
-  <div class="media"><img src="../../assets/thumb_sen.jpg" alt="THE GLITCHED BLADE" loading="lazy" width="960" height="540"></div>
+</article><article id="d-sen" class="guardian slab has-clip" data-full="../../assets/shot_sen.png" data-cap="THE GLITCHED BLADE" aria-label="THE GLITCHED BLADE">
+  <div class="media" data-clip="../../assets/clips/sen.mp4"><img src="../../assets/thumb_sen.jpg" alt="THE GLITCHED BLADE" loading="lazy" width="960" height="540"></div>
   <button class="btn ghost sm reveal-btn">Spoiler de la historia · Mostrar</button>
   <div class="gtext"><span class="num">✦</span><h3>THE GLITCHED BLADE</h3><p class="where">The Glowfields</p><p>Sen, el espadachín de la Halcyon, salió a los campos pálidos a buscar al resto, y no volvió. Aún hace su guardia allí. Derrótalo, y tráelo a casa.</p></div>
-</article><article id="d-coliseum" class="guardian slab" data-full="../../assets/shot_coliseum.png" data-cap="THE COLISEUM OF THE DEAD" aria-label="THE COLISEUM OF THE DEAD">
-  <div class="media"><img src="../../assets/thumb_coliseum.jpg" alt="THE COLISEUM OF THE DEAD" loading="lazy" width="960" height="540"></div>
+</article><article id="d-coliseum" class="guardian slab has-clip" data-full="../../assets/shot_coliseum.png" data-cap="THE COLISEUM OF THE DEAD" aria-label="THE COLISEUM OF THE DEAD">
+  <div class="media" data-clip="../../assets/clips/coliseum.mp4"><img src="../../assets/thumb_coliseum.jpg" alt="THE COLISEUM OF THE DEAD" loading="lazy" width="960" height="540"></div>
   <button class="btn ghost sm reveal-btn">Spoiler de la historia · Mostrar</button>
   <div class="gtext"><span class="num">✦</span><h3>THE COLISEUM OF THE DEAD</h3><p class="where">The top of the Underneath</p><p>Cuando cae el Unmade, un camino sube hasta una arena donde los muertos miran desde las gradas: las Pruebas, la Procesión de todos los Guardianes otra vez, la Oscuridad Sin Fin, y la novena espada, Requiem.</p></div>
-</article><article id="d-king" class="guardian slab spoiler" data-full="../../assets/shot_king.png" data-cap="THE KING OF THE UNDERWORLD" aria-label="Spoiler de la historia">
-  <div class="media"><img src="../../assets/thumb_king.jpg" alt="" loading="lazy" width="960" height="540"></div>
+</article><article id="d-king" class="guardian slab has-clip spoiler" data-full="../../assets/shot_king.png" data-cap="THE KING OF THE UNDERWORLD" aria-label="Spoiler de la historia">
+  <div class="media" data-clip="../../assets/clips/king.mp4"><img src="../../assets/thumb_king.jpg" alt="" loading="lazy" width="960" height="540"></div>
   <button class="btn ghost sm reveal-btn">Spoiler de la historia · Mostrar</button>
   <div class="gtext"><span class="num">✦</span><h3>THE KING OF THE UNDERWORLD</h3><p class="where">The throne at the bottom of the fissure</p><p>Derriba a los cuatro señores y trae a Sen a casa, y una grieta de luz pálida rasga lo profundo hasta un trono. Sus señores vuelven a por ti, y luego él, con corona y lanza. Un rey nunca se doblega.</p></div>
 </article></div></div></section>

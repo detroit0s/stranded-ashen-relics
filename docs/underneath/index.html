@@ -192,6 +192,11 @@ figure:hover, figure:focus-visible { transform: translateY(-3px); outline: none;
 .page-vaults .dtitle { color: #f6dccf; text-shadow: 0 0 24px rgba(220,80,70,.55), 0 4px 0 #2c0b0d, 0 6px 18px #000; }
 .page-vaults .card i { display: block; font-style: normal; color: var(--muted, #b9a99a); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; margin: 2px 0 6px; }
 .stats.vstats { grid-template-columns: repeat(5, 1fr); margin-top: 28px; }
+.trailers2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.trailers2 .play .gem { width: 60px; height: 60px; }
+.tcap { margin: 10px 2px 0; color: var(--body); font-size: 15px; }
+.tcap b { display: block; color: #8fd8d0; font: 400 17px/1.3 var(--px); letter-spacing: .03em; margin-bottom: 4px; }
+@media (max-width: 760px) { .trailers2 { grid-template-columns: 1fr; } }
 @media (max-width: 860px) { .stats.vstats { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 860px) { .stats.dstats { grid-template-columns: repeat(3, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .dhero .bgv { display: none; } }
@@ -397,10 +402,16 @@ dialog.lb .x { top: 18px; right: 18px; transform: none; } dialog.lb .pv { left: 
   <div class="stats dstats"><div class="stat slab"><span class="n" data-to="6">6</span><span class="l">regions</span></div><div class="stat slab"><span class="n" data-to="4">4</span><span class="l">lords of the deep</span></div><div class="stat slab"><span class="n" data-to="5">5</span><span class="l">fires of the lost</span></div><div class="stat slab"><span class="n" data-to="56">56</span><span class="l">who didn&#x27;t make it</span></div><div class="stat slab"><span class="n" data-to="3">3</span><span class="l">trials of the dead</span></div><div class="stat slab"><span class="n" data-to="1">1</span><span class="l">King</span></div></div>
 </div></section>
 <section class="trailer reveal" id="trailer"><div class="wrap">
-  <h2>The Watch</h2><p class="lead" style="margin-top:-8px">The Underneath&#x27;s trailer: Sen, the watch he kept, and the King at the bottom of it all.</p>
-  <div class="player slab" data-video="../assets/trailer_watch.mp4" data-title="The Watch">
+  <h2>The trailers</h2>
+  <div class="trailers2">
+  <div><div class="player slab" data-video="../assets/trailer_underneath.mp4" data-title="The Underneath">
+    <img src="../assets/trailer_underneath_poster.jpg" alt="" width="1920" height="1080" loading="lazy">
+    <button class="play" aria-label="Watch the trailer"><span class="gem"></span><span class="lbl">The Underneath</span></button>
+  </div><p class="tcap"><b>The Underneath</b> One minute of all of it: the regions, the drone, the deep&#x27;s foes, the four lords, Sen, the Coliseum and the King.</p></div>
+  <div><div class="player slab" data-video="../assets/trailer_watch.mp4" data-title="The Watch">
     <img src="../assets/trailer_poster.jpg" alt="" width="1920" height="1080" loading="lazy">
-    <button class="play" aria-label="Watch the trailer"><span class="gem"></span><span class="lbl">Watch the trailer</span></button>
+    <button class="play" aria-label="Watch the trailer"><span class="gem"></span><span class="lbl">The Watch</span></button>
+  </div><p class="tcap"><b>The Watch</b> The story: Sen, the watch he kept, and the King at the bottom of it all.</p></div>
   </div>
   <p class="yt-note">Also on <a href="https://www.youtube.com/watch?v=VrUGyxLKnFc">YouTube</a> · <a href="https://www.youtube.com/watch?v=DrMd32nimXE">the first trailer</a></p>
 </div></section>
@@ -443,20 +454,20 @@ dialog.lb .x { top: 18px; right: 18px; transform: none; } dialog.lb .pv { left: 
   <button class="btn ghost sm reveal-btn">Story spoiler · Reveal</button>
   <div class="gtext"><span class="num">✦</span><h3>THE BONE REAPER</h3><p class="where">THE OSSUARY · The Glowfields</p><p>The deep&#x27;s dead all come to it in the end. Its two great hands slam and sweep, pillars of light come down where you stand, and the dead get up all over the Ossuary. Its door opens only once the other four have fallen. It leaves Reaper&#x27;s Due and REAPER&#x27;S ORB.</p></div>
 </article></div></div></section>
-<section class="reveal"><div class="wrap"><h2>Who keeps the watch</h2><div class="guardians"><article id="d-deep_camp" class="guardian slab" data-full="../assets/shot_deep_camp.png" data-cap="THE HALCYON&#x27;S LOST" aria-label="THE HALCYON&#x27;S LOST">
-  <div class="media"><img src="../assets/thumb_deep_camp.jpg" alt="THE HALCYON&#x27;S LOST" loading="lazy" width="960" height="540"></div>
+<section class="reveal"><div class="wrap"><h2>Who keeps the watch</h2><div class="guardians"><article id="d-deep_camp" class="guardian slab has-clip" data-full="../assets/shot_deep_camp.png" data-cap="THE HALCYON&#x27;S LOST" aria-label="THE HALCYON&#x27;S LOST">
+  <div class="media" data-clip="../assets/clips/deep_camp.mp4"><img src="../assets/thumb_deep_camp.jpg" alt="THE HALCYON&#x27;S LOST" loading="lazy" width="960" height="540"></div>
   <button class="btn ghost sm reveal-btn">Story spoiler · Reveal</button>
   <div class="gtext"><span class="num">✦</span><h3>THE HALCYON&#x27;S LOST</h3><p class="where">Their fires, all through the deep</p><p>Five of the Halcyon&#x27;s crew still keep fires in the dark, and the rest lie where they fell, with something left to find. The ship-drone was theirs: it runs to them at their fires, and lies down beside the ones who didn&#x27;t make it.</p></div>
-</article><article id="d-sen" class="guardian slab" data-full="../assets/shot_sen.png" data-cap="THE GLITCHED BLADE" aria-label="THE GLITCHED BLADE">
-  <div class="media"><img src="../assets/thumb_sen.jpg" alt="THE GLITCHED BLADE" loading="lazy" width="960" height="540"></div>
+</article><article id="d-sen" class="guardian slab has-clip" data-full="../assets/shot_sen.png" data-cap="THE GLITCHED BLADE" aria-label="THE GLITCHED BLADE">
+  <div class="media" data-clip="../assets/clips/sen.mp4"><img src="../assets/thumb_sen.jpg" alt="THE GLITCHED BLADE" loading="lazy" width="960" height="540"></div>
   <button class="btn ghost sm reveal-btn">Story spoiler · Reveal</button>
   <div class="gtext"><span class="num">✦</span><h3>THE GLITCHED BLADE</h3><p class="where">The Glowfields</p><p>Sen, the Halcyon&#x27;s swordsman, went out into the pale fields to look for the rest of them, and didn&#x27;t come back. He still keeps his watch there. Beat him, and bring him home.</p></div>
-</article><article id="d-coliseum" class="guardian slab" data-full="../assets/shot_coliseum.png" data-cap="THE COLISEUM OF THE DEAD" aria-label="THE COLISEUM OF THE DEAD">
-  <div class="media"><img src="../assets/thumb_coliseum.jpg" alt="THE COLISEUM OF THE DEAD" loading="lazy" width="960" height="540"></div>
+</article><article id="d-coliseum" class="guardian slab has-clip" data-full="../assets/shot_coliseum.png" data-cap="THE COLISEUM OF THE DEAD" aria-label="THE COLISEUM OF THE DEAD">
+  <div class="media" data-clip="../assets/clips/coliseum.mp4"><img src="../assets/thumb_coliseum.jpg" alt="THE COLISEUM OF THE DEAD" loading="lazy" width="960" height="540"></div>
   <button class="btn ghost sm reveal-btn">Story spoiler · Reveal</button>
   <div class="gtext"><span class="num">✦</span><h3>THE COLISEUM OF THE DEAD</h3><p class="where">The top of the Underneath</p><p>Once the Unmade has fallen, a road leads up to an arena where the dead watch from the stands: the Trials, the Procession of every Guardian again, the Endless Dark, and the ninth blade, Requiem.</p></div>
-</article><article id="d-king" class="guardian slab spoiler" data-full="../assets/shot_king.png" data-cap="THE KING OF THE UNDERWORLD" aria-label="Story spoiler">
-  <div class="media"><img src="../assets/thumb_king.jpg" alt="" loading="lazy" width="960" height="540"></div>
+</article><article id="d-king" class="guardian slab has-clip spoiler" data-full="../assets/shot_king.png" data-cap="THE KING OF THE UNDERWORLD" aria-label="Story spoiler">
+  <div class="media" data-clip="../assets/clips/king.mp4"><img src="../assets/thumb_king.jpg" alt="" loading="lazy" width="960" height="540"></div>
   <button class="btn ghost sm reveal-btn">Story spoiler · Reveal</button>
   <div class="gtext"><span class="num">✦</span><h3>THE KING OF THE UNDERWORLD</h3><p class="where">The throne at the bottom of the fissure</p><p>Bring down the four lords and bring Sen home, and a fissure of pale light tears across the deep, down to a throne. His lords come back for you, then he does, with a crown and a spear. A king never bends.</p></div>
 </article></div></div></section>
