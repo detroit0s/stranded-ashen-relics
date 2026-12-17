@@ -34,6 +34,12 @@
   input.nick { width: 150px; padding: 4px 8px; font-size: 14px; }
   input.nick.saved { border-color: var(--good); } input.nick.err { border-color: var(--bad); }
   input.nick:disabled { opacity: .5; }
+  .flag { white-space: nowrap; } .flag b { margin-right: 6px; } .flag.on b { color: var(--bad); } .flag.ok b { color: var(--good); } .flag.out b { color: var(--dim); }
+  .edbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px; }
+  button.danger { border-color:#6b3a33; color:var(--bad); } button.danger:hover { border-color:var(--bad); }
+  #edRows input { padding:3px 6px; font-size:12px; } #edRows input[type=number] { width:78px; } #edRows td { padding:3px 4px; }
+  #edRows tr.saved td { background:#1f2a1c; } #edRows tr.err td { background:#2f1a17; }
+  .flag button { padding: 2px 8px; font-size: 12px; margin: 2px 4px 0 0; } .flag small { display: block; color: var(--dim); max-width: 220px; white-space: normal; }
   .filters { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
   .ach { display:inline-block; width:26px; height:26px; margin:1px; border-radius:3px; image-rendering:pixelated; vertical-align:middle; }
   .ach.big { width:34px; height:34px; }
@@ -89,11 +95,25 @@
       <label>Difficulty <select id="fDiff"><option value="">all</option></select></label>
       <label>Version <select id="fVer"><option value="">all</option></select></label>
       <label>Tester <select id="fTester"><option value="">all</option></select></label>
+      <label>Saves <select id="fSave"><option value="">all but excluded</option><option value="clean">leave out flagged</option><option value="flagged">only flagged</option><option value="excluded">only excluded</option></select></label>
       <span class="note" id="loaded"></span>
     </div>
     <div class="stats" id="totals"></div>
     <section class="card"><h2>Testers</h2><table id="testers"></table>
-      <p class="note">From v0.18.6, a journey sends a one-time recap when its stats start: the time and falls it had before the yes, and the Guardians already beaten, so "Played" is the whole journey. Older saves never kept their time, so for them it starts at that update.</p></section>
+      <p class="note">From v0.18.6, a journey sends a one-time recap when its stats start: the time and falls it had before the yes, and the Guardians already beaten, so "Played" is the whole journey. Older saves never kept their time, so for them it starts at that update.</p>
+      <p class="note">🚩 <b>Edited save</b> (from v0.37.3): the tester's save was changed outside the game (the save editor, the file by hand, or an edited save code). <b>Return</b> clears the flag, so their stats count again (until they edit a save again); <b>Exclude</b> leaves them out of every number. Your choices live in the tester_flags table (Tools/Beta/tester_flags.sql).</p></section>
+    <section class="card" id="editor" hidden><h2 id="edTitle">Edit stats</h2>
+      <div class="edbar">
+        <label>Show <select id="edWhich"><option value="noheart">all but heartbeats</option><option value="">every row</option><option value="edited">rows from an edited save</option></select></label>
+        <button id="edAdd">+ Add a row</button>
+        <button id="edUnmark">Clear the edited mark on all their rows</button>
+        <button id="edDelEdited" class="danger">Delete their edited rows</button>
+        <button id="edDelAll" class="danger">Delete all their stats</button>
+        <button id="edClose">Close</button>
+        <span class="note" id="edMsg"></span>
+      </div>
+      <table id="edRows"></table>
+      <p class="note">Change any box and press Save on that row. Every change goes straight to Supabase; deleted rows can't be brought back. "Edited" is the mark an edited save puts on a row: untick it to clear it for good. Needs the bottom part of Tools/Beta/tester_flags.sql.</p></section>
     <section class="card"><h2>Achievements</h2>
       <p class="note">Each tester's achievements, from their shared stats (sent once per tester, the moment it's earned). Hidden ones are endings and spoilers. Achievements earned before the update that added them are sent the first time a tester plays it.</p>
       <table id="achTesters"></table>
@@ -179,7 +199,19 @@
 <script>
 const URL_ = "https://asyrfozzgecmfiyfrbal.supabase.co", KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFzeXJmb3p6Z2VjbWZpeWZyYmFsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5MDk1MDQsImV4cCI6MjExMTQ4NTUwNH0.ilJgPU1UNafvwVJ7WXtPT-1TzECQZYOc6m2fEmRGxzM";
 const $ = id => document.getElementById(id);
-let db, rows = [], names = {}, namesOk = true;
+let db, rows = [], names = {}, namesOk = true, flags = {}, flagsOk = true;
+// edited saves (SaveSeal): rows from a journey whose save was changed outside the game come with "+edited" on the version
+// (load() takes it off into r.edited). A tester is "flagged" while they have edited rows you haven't returned since the
+// last edit; "cleared" once you return them; "excluded" if you leave them out. (tester_flags, Tools/Beta/tester_flags.sql)
+const editInfo = {};                                       // tester -> { since, detail } of their latest edit
+function saveState(t) {
+  const f = flags[t];
+  if (f && f.status === "excluded") return "excluded";
+  const e = editInfo[t];
+  if (!e) return "";
+  return f && f.status === "cleared" && new Date(f.updated_at) >= new Date(e.since) ? "cleared" : "flagged";
+}
+const counts = r => { const s = saveState(r.tester); return s !== "excluded" && !(s === "flagged" && r.edited); };
 // a tester as you know them: the nickname you gave the ID (in tester_names, Tools/Beta/nicknames.sql), else just the ID
 function who(id) { return names[id] ? `${esc(names[id])} <span class="dim">${esc(id)}</span>` : esc(id); }
 
@@ -217,8 +249,10 @@ function table(el, cols, data) {
 }
 
 function render() {
-  const fd = $("fDiff").value, fv = $("fVer").value, ft = $("fTester").value;
-  const R = rows.filter(r => (!fd || r.difficulty === fd) && (!fv || r.version === fv) && (!ft || r.tester === ft));
+  const fd = $("fDiff").value, fv = $("fVer").value, ft = $("fTester").value, fs = $("fSave").value;
+  const keep = r => { const st = saveState(r.tester);
+    return fs === "excluded" ? st === "excluded" : st !== "excluded" && (fs === "clean" ? counts(r) : fs === "flagged" ? st === "flagged" : true); };
+  const R = rows.filter(r => (!fd || r.difficulty === fd) && (!fv || r.version === fv) && (!ft || r.tester === ft) && keep(r));
 
   // testers: their latest row, and totals across their sessions
   const by = new Map();
@@ -243,10 +277,12 @@ function render() {
       deaths: Math.max(recapFalls, ...rs.map(r => r.total_deaths || 0)), guardians: guardians.size,
       wins: rs.filter(r => r.event === "boss_win").length, losses: rs.filter(r => r.event === "boss_loss").length,
       ach: new Set(rs.filter(r => r.event === "achievement").map(achOf)).size,
+      save: saveState(t),
     };
   });
   table($("testers"), [
     { k: "tester", label: "Tester", fmt: v => `<span class="dim">${esc(v)}</span>` },
+    { k: "save", label: "Save", fmt: (v, r) => flagCell(r.tester, v) },
     { k: "nick", label: "Nickname", fmt: (v, r) => `<input class="nick" data-t="${esc(r.tester)}" value="${esc(v || "")}" placeholder="${namesOk ? "add a name" : "run nicknames.sql"}" maxlength="40"${namesOk ? "" : " disabled"}>` },
     { k: "seen", label: "Last seen", fmt: v => esc(ago(v)) },
     { k: "version", label: "Version" }, { k: "platform", label: "Platform" }, { k: "difficulty", label: "Difficulty" },
@@ -291,6 +327,7 @@ function render() {
 
   table($("events"), [
     { k: "received_at", label: "When", fmt: v => esc(ago(v)) }, { k: "tester", label: "Tester", fmt: v => who(v) }, { k: "event", label: "Event",
+      fmt: (v, r) => (r.edited && saveState(r.tester) === "flagged" ? `<span title="from an edited save">🚩</span> ` : "") + esc(v),
       cls: r => ["boss_win", "achievement", "finale_win"].includes(r.event) ? "good" : ["boss_loss", "death", "finale_fall"].includes(r.event) ? "bad" : "" },
     { k: "detail", label: "Detail" }, { k: "scene", label: "Scene" }, { k: "room", label: "Room" }, { k: "difficulty", label: "Difficulty" },
     { k: "hp", label: "HP", num: 1, fmt: (v, r) => v == null ? "" : `${v}/${r.max_hp}` }, { k: "version", label: "Version" },
@@ -300,12 +337,16 @@ function render() {
   $("totals").innerHTML = [
     [testers.length, "testers"], [testers.reduce((a, t) => a + t.sessions, 0), "sessions"], [hm(testers.reduce((a, t) => a + t.played, 0)), "played in all"],
     [testers.reduce((a, t) => a + t.deaths, 0), "deaths"], [wins, "Guardians beaten"], [losses, "Guardian losses"],
+    [[...new Set(rows.map(r => r.tester))].filter(t => saveState(t) === "flagged").length, "flagged saves"],
   ].map(([v, l]) => `<div class="stat"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join("");
   // a nickname is saved when you leave the box (or press Enter); an empty box removes it
   document.querySelectorAll("input.nick").forEach(inp => {
     inp.addEventListener("keydown", e => { if (e.key === "Enter") inp.blur(); });
     inp.addEventListener("change", () => saveName(inp));
   });
+  document.querySelectorAll(".flag button:not(.edstats)").forEach(b => b.onclick = () => setFlag(b.dataset.t, b.dataset.do));
+  document.querySelectorAll("button.edstats").forEach(b => b.onclick = () => openEditor(b.dataset.t));
+  if (edT && !$("editor").hidden) drawEditor();
 }
 
 function stageOf(d) { const m = (d || "").match(/wave (\d)(?: phase (\d))?/); if (!m) return "?"; const w = +m[1]; return w < 4 ? ["", "Wave I: the First Warden", "Wave II: the Colossus and the Summoner", "Wave III: the Lord of Flames"][w] : "The King, phase " + (m[2] || 1) + (m[2] === "4" ? " (risen)" : ""); }
@@ -378,6 +419,112 @@ function fillFilter(sel, values) {
   sel.value = [...sel.options].some(o => o.value === cur) ? cur : "";
 }
 
+// who has edited rows, and since when (rows newest first)
+function rebuildEdits(all) {
+  for (const k in editInfo) delete editInfo[k];
+  for (const r of all) {
+    if (!r.edited) continue;
+    const e = editInfo[r.tester] || (editInfo[r.tester] = { since: r.received_at, detail: "" });
+    if (r.event === "save_modified" && !e.detail) { e.detail = r.detail || ""; e.mark = r.received_at; }
+    if (!e.mark) e.since = r.received_at;                    // (no "save_modified" row: from their first edited row)
+  }
+  for (const t in editInfo) if (editInfo[t].mark) editInfo[t].since = editInfo[t].mark;
+}
+
+// ================================================================ editing a tester's stats (needs tester_flags.sql's bottom part)
+let edT = null;
+const ED = [["received_at", "When", "t", 22], ["event", "Event", "t", 12], ["detail", "Detail", "t", 34], ["version", "Version", "t", 8], ["edited", "Edited", "cb"],
+  ["difficulty", "Difficulty", "t", 7], ["scene", "Scene", "t", 11], ["room", "Room", "t", 6], ["upgrades", "Upgrades", "t", 18],
+  ["play_seconds", "Played (s)", "n"], ["hp", "HP", "n"], ["max_hp", "Max HP", "n"], ["relics", "Relics", "n"], ["shards", "Shards", "n"],
+  ["kills", "Kills", "n"], ["deaths", "Deaths", "n"], ["total_deaths", "All deaths", "n"]];
+const edHint = e => e.message + (/permission|policy|denied|row-level/i.test(e.message) ? " (run the bottom part of Tools/Beta/tester_flags.sql in Supabase)" : "");
+function edMsg(t, bad) { $("edMsg").textContent = t; $("edMsg").className = "note " + (bad ? "bad" : "good"); }
+function openEditor(t) { edT = t; $("editor").hidden = false; edMsg(""); drawEditor(); $("editor").scrollIntoView({ behavior: "smooth" }); }
+function drawEditor() {
+  const which = $("edWhich").value, mine = rows.filter(r => r.tester === edT);
+  const list = mine.filter(r => which === "edited" ? r.edited : which === "noheart" ? r.event !== "heartbeat" : true);
+  $("edTitle").innerHTML = `Edit stats · ${who(edT)} <span class="dim">(${list.length > 300 ? "the latest 300 of " : ""}${list.length} of their ${mine.length} rows)</span>`;
+  const cell = (r, [k, , kind, w]) => kind === "cb" ? `<input type="checkbox" data-k="${k}"${r[k] ? " checked" : ""}>`
+    : `<input data-k="${k}"${kind === "n" ? ' type="number"' : ` size="${w}"`} value="${esc(r[k] ?? "")}">`;
+  $("edRows").innerHTML = "<thead><tr>" + ED.map(f => `<th>${esc(f[1])}</th>`).join("") + "<th></th></tr></thead><tbody>" +
+    (list.length ? list.slice(0, 300).map(r => `<tr data-id="${r.id}">` + ED.map(f => `<td>${cell(r, f)}</td>`).join("") +
+      `<td><button class="edSave">Save</button> <button class="edDel danger">Delete</button></td></tr>`).join("")
+      : `<tr><td class="dim" colspan="${ED.length + 1}">no rows</td></tr>`) + "</tbody>";
+  $("edRows").querySelectorAll("button.edSave").forEach(b => b.onclick = () => edSave(b.closest("tr")));
+  $("edRows").querySelectorAll("button.edDel").forEach(b => b.onclick = () => edDelete(b.closest("tr")));
+}
+function edChanged() { rebuildEdits(rows); fillFilter($("fVer"), rows.map(r => r.version)); fillTesters(); render(); }
+async function edSave(tr) {
+  const id = +tr.dataset.id, r = rows.find(x => x.id === id); if (!r) return;
+  const v = {}; tr.querySelectorAll("input[data-k]").forEach(i => v[i.dataset.k] = i.type === "checkbox" ? i.checked : i.type === "number" ? (i.value === "" ? null : Math.round(+i.value)) : i.value);
+  const edited = v.edited; delete v.edited;
+  const payload = { ...v, version: (v.version || "") + (edited ? "+edited" : "") };
+  const { error } = await db.from("playtest_events").update(payload).eq("id", id);
+  if (error) { tr.className = "err"; edMsg("Couldn't save: " + edHint(error), true); return; }
+  Object.assign(r, v, { edited }); tr.className = "saved"; edMsg("Saved.");
+  edChanged();
+}
+async function edDelete(tr) {
+  const id = +tr.dataset.id, r = rows.find(x => x.id === id); if (!r) return;
+  if (!confirm(`Delete this row for good?\n\n${r.event} · ${r.detail || ""} · ${new Date(r.received_at).toLocaleString()}`)) return;
+  const { error } = await db.from("playtest_events").delete().eq("id", id);
+  if (error) { edMsg("Couldn't delete: " + edHint(error), true); return; }
+  rows = rows.filter(x => x.id !== id); edMsg("Deleted."); edChanged();
+}
+async function edAdd() {
+  const last = rows.find(r => r.tester === edT) || {};
+  const row = { tester: edT, session: "admin", version: last.version || "", platform: last.platform || "", event: "note", detail: "added by hand",
+    difficulty: last.difficulty || "", scene: last.scene || "", client_time: new Date().toISOString() };
+  const { data, error } = await db.from("playtest_events").insert(row).select();
+  if (error) { edMsg("Couldn't add: " + edHint(error), true); return; }
+  for (const d of data) { d.edited = false; rows.unshift(d); }
+  $("edWhich").value = ""; edMsg("Added a row at the top: change it and press Save."); edChanged();
+}
+async function edUnmark() {
+  const vs = [...new Set(rows.filter(r => r.tester === edT && r.edited).map(r => r.version))];
+  if (!vs.length) { edMsg("None of their rows has the mark."); return; }
+  if (!confirm("Clear the edited mark on all of their rows for good? Their stats will count as an untouched save.")) return;
+  for (const v of vs) {
+    const { error } = await db.from("playtest_events").update({ version: v }).eq("tester", edT).eq("version", v + "+edited");
+    if (error) { edMsg("Couldn't clear it: " + edHint(error), true); return; }
+  }
+  rows.forEach(r => { if (r.tester === edT) r.edited = false; }); edMsg("The mark is gone from all their rows."); edChanged();
+}
+async function edDelEdited() {
+  const n = rows.filter(r => r.tester === edT && r.edited).length;
+  if (!n) { edMsg("None of their rows has the mark."); return; }
+  if (!confirm(`Delete their ${n} rows from an edited save, for good?`)) return;
+  const { error } = await db.from("playtest_events").delete().eq("tester", edT).like("version", "%+edited");
+  if (error) { edMsg("Couldn't delete: " + edHint(error), true); return; }
+  rows = rows.filter(r => !(r.tester === edT && r.edited)); edMsg(`Deleted ${n} rows.`); edChanged();
+}
+async function edDelAll() {
+  const n = rows.filter(r => r.tester === edT).length;
+  if (prompt(`This deletes all ${n} of ${edT}'s rows for good. Type their ID (${edT}) to go ahead.`) !== edT) return;
+  const { error } = await db.from("playtest_events").delete().eq("tester", edT);
+  if (error) { edMsg("Couldn't delete: " + edHint(error), true); return; }
+  rows = rows.filter(r => r.tester !== edT); edMsg(`Deleted all of ${edT}'s stats.`); edChanged();
+}
+
+// the Save cell of the Testers table: the flag and what you can do about it
+function flagCell(t, st) {
+  const btn = (what, label) => `<button data-t="${esc(t)}" data-do="${what}"${flagsOk ? "" : " disabled title=\"run tester_flags.sql\""}>${label}</button>`;
+  const e = editInfo[t], f = flags[t];
+  const ed = `<button class="edstats" data-t="${esc(t)}">Edit stats</button>`;
+  if (st === "flagged") return `<div class="flag on">${ed}<b>🚩 Edited</b>${btn("cleared", "Return")}${btn("excluded", "Exclude")}<small>${esc((e && e.detail) || "seen on " + new Date(e.since).toLocaleString())}</small></div>`;
+  if (st === "cleared") return `<div class="flag ok">${ed}<b>✓ Returned</b>${btn("", "Undo")}<small>edited before; you returned them ${esc(ago(f.updated_at))}</small></div>`;
+  if (st === "excluded") return `<div class="flag out">${ed}<b>Excluded</b>${btn("", "Undo")}${e ? `<small>edited save: ${esc(e.detail || "")}</small>` : ""}</div>`;
+  return `<div class="flag">${ed}${btn("excluded", "Exclude")}</div>`;
+}
+
+async function setFlag(t, status) {
+  const { error } = status ? await db.from("tester_flags").upsert({ tester: t, status, updated_at: new Date().toISOString() })
+                           : await db.from("tester_flags").delete().eq("tester", t);
+  if (error) { alert("Couldn't save that: " + error.message + (/tester_flags/.test(error.message) ? " (run Tools/Beta/tester_flags.sql in Supabase)" : "")); return; }
+  if (status) flags[t] = { tester: t, status, updated_at: new Date().toISOString() }; else delete flags[t];
+  render(); if (typeof renderVersions === "function" && !$("versions").closest("[hidden]")) renderVersions();
+}
+
 async function load() {
   $("loaded").textContent = "loading…";
   const all = [];
@@ -387,7 +534,12 @@ async function load() {
     all.push(...data);
     if (data.length < 1000) break;
   }
+  for (const r of all) { r.edited = /\+edited$/.test(r.version || ""); if (r.edited) r.version = r.version.replace(/\+edited$/, ""); }
+  rebuildEdits(all);
   rows = all;
+  const fl = await db.from("tester_flags").select("tester,status,note,updated_at");
+  flagsOk = !fl.error; flags = {};
+  if (fl.data) fl.data.forEach(f => flags[f.tester] = f);
   const nm = await db.from("tester_names").select("tester,nickname");
   namesOk = !nm.error; names = {};
   if (nm.data) nm.data.forEach(n => names[n.tester] = n.nickname);
@@ -528,7 +680,7 @@ function setTab(t) {
 
 function renderVersions() {
   const by = new Map();
-  for (const r of rows) { if (!by.has(r.version)) by.set(r.version, []); by.get(r.version).push(r); }
+  for (const r of rows.filter(counts)) { if (!by.has(r.version)) by.set(r.version, []); by.get(r.version).push(r); }   // (flagged and excluded left out)
   const vnum = v => (v || "").replace(/^v/, "").split(".").map(Number);
   const out = [...by.entries()].map(([v, rs]) => {
     const sess = new Map(); rs.forEach(r => sess.set(r.tester + r.session, Math.max(sess.get(r.tester + r.session) || 0, r.play_seconds || 0)));
@@ -745,7 +897,9 @@ else {
   };
   $("logout").onclick = async () => { await db.auth.signOut(); rows = []; show(); };
   $("refresh").onclick = () => { load(); if (!$("rel").hidden) loadRel(); if (!$("guides").hidden) loadGuides(); };
-  ["fDiff", "fVer", "fTester"].forEach(id => $(id).onchange = render);
+  ["fDiff", "fVer", "fTester", "fSave"].forEach(id => $(id).onchange = render);
+  $("edWhich").onchange = drawEditor; $("edAdd").onclick = edAdd; $("edUnmark").onclick = edUnmark;
+  $("edDelEdited").onclick = edDelEdited; $("edDelAll").onclick = edDelAll; $("edClose").onclick = () => { $("editor").hidden = true; edT = null; };
   document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => setTab(b.dataset.tab));
   $("rFill").onclick = fillFromGitHub; $("rDraft").onclick = () => saveRelease(false); $("rLive").onclick = () => saveRelease(true);
   $("tSave").onclick = saveTuning; $("tReset").onclick = resetTuning;
