@@ -29,7 +29,7 @@ One app for both Apple Silicon and Intel Macs.
 
 For Android 7.1 or newer, on a 64-bit phone or tablet.
 
-1. Download `STRANDED-v0.27-android.apk` on your phone (or copy it over from a computer) and open it.
+1. Download `STRANDED-v0.38-android.apk` on your phone (or copy it over from a computer) and open it.
 2. The game isn't on the Play Store, so Android asks first: tap **Settings**, allow installing from that app (your browser or Files), then tap **Install**. If Play Protect warns about an unknown app, choose **Install anyway**.
 
 ### Underneath — an expansion
