@@ -8,7 +8,7 @@ A top-down action-adventure in the spirit of Zelda. The colony-ship *Perdita* ha
 
 ## Download
 
-**[Download the latest version](https://github.com/detroit0s/stranded-ashen-relics/releases/latest)** for Windows, macOS or Android. It's also on [itch.io](https://detroit-0s.itch.io/stranded-the-ashen-relics), where the itch app keeps it up to date for you.
+**[Download the latest version](https://github.com/detroit0s/stranded-ashen-relics/releases/latest)** for Windows, macOS, Linux or Android. It's also on [itch.io](https://detroit-0s.itch.io/stranded-the-ashen-relics), where the itch app keeps it up to date for you.
 
 ### Windows
 
@@ -24,6 +24,13 @@ One app for both Apple Silicon and Intel Macs.
 1. Download `STRANDED-v0.38-macOS.zip` and double-click it to unzip `STRANDED.app`.
 2. The first time, **right-click the app ▸ Open**, then click **Open** again. The game isn't notarized by Apple, so macOS asks once.
    If it still refuses, go to **System Settings ▸ Privacy & Security** and click **Open Anyway**.
+
+### Linux
+
+For 64-bit (x86-64) Linux, including the Steam Deck in desktop mode. New in v0.38, so tell us how it runs.
+
+1. Download `STRANDED-v0.38-Linux.tar.gz` and unpack it: `tar -xzf STRANDED-v0.38-Linux.tar.gz`
+2. Run `STRANDED/STRANDED.x86_64` (double-click it, or from a terminal: `./STRANDED/STRANDED.x86_64`).
 
 ### Android
 
