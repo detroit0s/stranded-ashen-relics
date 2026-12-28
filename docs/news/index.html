@@ -888,11 +888,19 @@ dialog.lb .x { top: 18px; right: 18px; transform: none; } dialog.lb .pv { left: 
         if (!d || !d.testers) return;
         const n = (v, l) => `<div class="stat slab"><span class="n">${v}</span><span class="l">${l}</span></div>`;
         let h = `<div class="big-stats">${n(d.testers, L.testers)}${n(d.hours, L.hours)}${n(d.wins, L.beaten)}${n(d.deaths, L.falls)}</div>`;
+        // Guardians IV-VII report under their own ids (brood, hammer, frostfang, unwaking); older rows said guardian4-7
         const G = { guardian1: 'I · THE QUIET ONE', guardian2: 'II · THE FLAME BEING', guardian3: 'III · THE DAGGER CHOIR', guardian4: 'IV · THE BROOD MOTHER',
-                    guardian5: 'V · HAMMERFALL', guardian6: 'VI · FROSTFANG', guardian7: 'VII · ???', unmade: '???' };
-        const rows = (d.guardians || []).filter(g => G[g.guardian]);
+                    guardian5: 'V · HAMMERFALL', guardian6: 'VI · FROSTFANG', guardian7: 'VII · ???', unmade: '???',
+                    brood: 'IV · THE BROOD MOTHER', hammer: 'V · HAMMERFALL', frostfang: 'VI · FROSTFANG', unwaking: 'VII · ???' };
+        const order = Object.values(G), merged = {};
+        (d.guardians || []).filter(g => G[g.guardian]).forEach(g => {
+          const k = G[g.guardian] + '|' + (g.difficulty || ''), m = merged[k] || (merged[k] = { name: G[g.guardian], difficulty: g.difficulty, wins: 0, losses: 0, secs: 0 });
+          m.wins += g.wins; m.losses += g.losses; m.secs += (g.avg_seconds || 0) * g.wins;
+        });
+        const rows = Object.values(merged).map(m => ({ ...m, avg_seconds: m.wins ? Math.round(m.secs / m.wins) : 0 }))
+          .sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name) || String(a.difficulty).localeCompare(String(b.difficulty)));
         if (rows.length) h += `<h3 style="margin:28px 0 12px">${L.table_h}</h3><div class="slab scroll"><table class="data"><thead><tr><th>${L.g}</th><th>${L.diff}</th><th class="n">${L.fights}</th><th class="n">${L.rate}</th><th class="n">${L.time}</th></tr></thead><tbody>` +
-          rows.map(g => { const f = g.wins + g.losses; return `<tr><td>${G[g.guardian]}</td><td>${g.difficulty || ''}</td><td class="n">${f}</td><td class="n">${f ? Math.round(g.wins / f * 100) + '%' : '–'}</td><td class="n">${g.avg_seconds ? g.avg_seconds + ' s' : '–'}</td></tr>`; }).join('') + '</tbody></table></div>';
+          rows.map(g => { const f = g.wins + g.losses; return `<tr><td>${g.name}</td><td>${g.difficulty || ''}</td><td class="n">${f}</td><td class="n">${f ? Math.round(g.wins / f * 100) + '%' : '–'}</td><td class="n">${g.avg_seconds ? g.avg_seconds + ' s' : '–'}</td></tr>`; }).join('') + '</tbody></table></div>';
         h += `<p class="note">${L.updated.replace('{t}', new Date(d.updated).toLocaleString())}</p>`;
         live.innerHTML = h;
       }).catch(() => {});
